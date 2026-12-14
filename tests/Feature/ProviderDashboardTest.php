@@ -101,6 +101,30 @@ class ProviderDashboardTest extends TestCase
             ->assertDontSee('Booking #'.$pending->id);
     }
 
+
+    public function test_provider_can_filter_cancelled_bookings_and_see_cancelled_count(): void
+    {
+        $providerUser = User::factory()->create();
+        $service = Service::factory()->create();
+        $this->approvedProviderWithService($providerUser, $service);
+
+        $cancelled = Booking::factory()->create([
+            'service_id' => $service->id,
+            'status' => Booking::STATUS_CANCELLED,
+        ]);
+        Booking::factory()->create([
+            'service_id' => $service->id,
+            'status' => Booking::STATUS_PENDING,
+        ]);
+
+        $this->actingAs($providerUser)
+            ->get(route('provider.dashboard', ['status' => Booking::STATUS_CANCELLED]))
+            ->assertOk()
+            ->assertSee('Cancelled bookings')
+            ->assertSee('Booking #'.$cancelled->id)
+            ->assertSee('>1</p>', false);
+    }
+
     public function test_provider_cannot_update_booking_for_unassigned_service(): void
     {
         $providerUser = User::factory()->create();
