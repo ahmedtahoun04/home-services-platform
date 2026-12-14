@@ -39,12 +39,12 @@
                         @if($booking->notes)<p class="text-sm text-slate-500 mt-2">{{ $booking->notes }}</p>@endif
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <span class="rounded-full px-3 py-1 text-xs font-bold {{ $booking->status === \\App\\Models\\Booking::STATUS_COMPLETED ? 'bg-slate-100 text-slate-700' : ($booking->status === \\App\\Models\\Booking::STATUS_APPROVED ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700') }}">{{ $booking->status }}</span>
+                        <span class="rounded-full px-3 py-1 text-xs font-bold {{ $booking->status === \App\Models\Booking::STATUS_COMPLETED ? 'bg-slate-100 text-slate-700' : ($booking->status === \App\Models\Booking::STATUS_APPROVED ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700') }}">{{ $booking->status }}</span>
                         <a href="{{ route('messages.show', $booking) }}" class="rounded-xl border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-bold hover:border-homely-teal">Message customer</a>
-                        @if($booking->canMoveTo(\\App\\Models\\Booking::STATUS_APPROVED))
-                            <form method="POST" action="{{ route('provider.bookings.status', $booking) }}">@csrf @method('PATCH')<input type="hidden" name="status" value="{{ \\App\\Models\\Booking::STATUS_APPROVED }}"><button class="rounded-xl bg-homely-teal px-3 py-2 text-xs font-bold text-white">Approve</button></form>
-                        @elseif($booking->canMoveTo(\\App\\Models\\Booking::STATUS_COMPLETED))
-                            <form method="POST" action="{{ route('provider.bookings.status', $booking) }}">@csrf @method('PATCH')<input type="hidden" name="status" value="{{ \\App\\Models\\Booking::STATUS_COMPLETED }}"><button class="rounded-xl bg-homely-teal px-3 py-2 text-xs font-bold text-white">Mark completed</button></form>
+                        @if($booking->canMoveTo(\App\Models\Booking::STATUS_APPROVED))
+                            <form method="POST" action="{{ route('provider.bookings.status', $booking) }}">@csrf @method('PATCH')<input type="hidden" name="status" value="{{ \App\Models\Booking::STATUS_APPROVED }}"><button class="rounded-xl bg-homely-teal px-3 py-2 text-xs font-bold text-white">Approve</button></form>
+                        @elseif($booking->canMoveTo(\App\Models\Booking::STATUS_COMPLETED))
+                            <form method="POST" action="{{ route('provider.bookings.status', $booking) }}">@csrf @method('PATCH')<input type="hidden" name="status" value="{{ \App\Models\Booking::STATUS_COMPLETED }}"><button class="rounded-xl bg-homely-teal px-3 py-2 text-xs font-bold text-white">Mark completed</button></form>
                         @endif
                     </div>
                 </div>
