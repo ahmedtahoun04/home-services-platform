@@ -43,6 +43,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::view('/manage-bookings', 'admin.bookings.index')->name('pages.bookings');
     Route::get('/providers', [AdminProviderApplicationController::class, 'index'])->name('providers.index');
     Route::patch('/providers/{application}', [AdminProviderApplicationController::class, 'update'])->name('providers.update');
+    Route::put('/providers/{application}/services', [AdminProviderApplicationController::class, 'updateServices'])->name('providers.services');
     Route::view('/manage-services', 'admin.services.index')->name('pages.services');
     Route::apiResource('services', AdminServiceController::class);
     Route::get('/bookings', [BookingController::class, 'index'])->name('bookings.index');
