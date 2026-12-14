@@ -46,7 +46,7 @@
             @endauth
         </nav>
         <div class="flex items-center gap-2">
-            <button type="button" class="lg:hidden p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300" onclick="document.getElementById('mobile-navigation').classList.toggle('hidden')" aria-label="Toggle navigation" aria-controls="mobile-navigation" aria-expanded="false"><i data-lucide="menu" class="w-5 h-5"></i></button>
+            <button type="button" id="mobile-navigation-toggle" class="lg:hidden p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300" onclick="toggleMobileNavigation()" aria-label="Toggle navigation" aria-controls="mobile-navigation" aria-expanded="false"><i data-lucide="menu" class="w-5 h-5"></i></button>
             <button type="button" onclick="toggleHomelyTheme()" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:border-homely-teal transition" title="Toggle Dark/Light Mode" aria-label="Toggle Dark/Light Mode"><i id="theme-icon" data-lucide="moon" class="w-4 h-4"></i></button>
             <div class="flex items-center gap-2">
                 @auth
@@ -70,7 +70,10 @@
                 @php($mobileUnreadNotifications = auth()->user()->unreadNotifications()->count())
                 @if($mobileUnreadNotifications > 0)<span class="rounded-full bg-rose-500 px-2 py-0.5 text-[10px] font-bold text-white">{{ $mobileUnreadNotifications > 99 ? '99+' : $mobileUnreadNotifications }}</span>@endif
             </a>
-            <a href="{{ route('messages.index') }}" class="block rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">Messages</a>
+            <a href="{{ route('messages.index') }}" class="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">
+                <span>Messages</span>
+                @if(($unreadMessagesCount ?? 0) > 0)<span class="rounded-full bg-rose-500 px-2 py-0.5 text-[10px] font-bold text-white">{{ $unreadMessagesCount > 99 ? '99+' : $unreadMessagesCount }}</span>@endif
+            </a>
             <a href="{{ route('provider-application.create') }}" class="block rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">Become a Provider</a>
             @if(\App\Models\ProviderApplication::query()->where('user_id', auth()->id())->where('status', \App\Models\ProviderApplication::STATUS_APPROVED)->exists())
                 <a href="{{ route('provider.dashboard') }}" class="block rounded-xl px-3 py-2.5 text-sm font-bold text-homely-teal hover:bg-teal-50 dark:hover:bg-slate-800">Provider Dashboard</a>
@@ -85,7 +88,8 @@
     </nav>
 </header>
 <script>
-function filterDistrictOptions(){const q=document.getElementById('district-search-input').value.toLowerCase();document.querySelectorAll('.district-option').forEach(el=>el.classList.toggle('hidden',!el.textContent.toLowerCase().includes(q)));}
+function toggleMobileNavigation(){const menu=document.getElementById('mobile-navigation');const button=document.getElementById('mobile-navigation-toggle');if(!menu||!button)return;const isOpening=menu.classList.contains('hidden');menu.classList.toggle('hidden');button.setAttribute('aria-expanded',String(isOpening));}
+function filterDistrictOptions(){const input=document.getElementById('district-search-input');if(!input)return;const q=input.value.toLowerCase();document.querySelectorAll('.district-option').forEach(el=>el.classList.toggle('hidden',!el.textContent.toLowerCase().includes(q)));}
 function selectDistrict(d){document.getElementById('navbar-location-label').textContent=d==='All Istanbul'?d:d+', Istanbul';document.getElementById('location-dropdown-menu').classList.add('hidden');sessionStorage.setItem('homely_district',d);}
 function toggleHomelyTheme(){const dark=document.documentElement.classList.toggle('dark');document.documentElement.classList.toggle('light',!dark);localStorage.setItem('homely-theme',dark?'dark':'light');const icon=document.getElementById('theme-icon');if(icon){icon.setAttribute('data-lucide',dark?'sun':'moon');if(window.lucide)lucide.createIcons();}}
 (function(){const d=localStorage.getItem('homely-theme');if(d==='dark')document.documentElement.classList.add('dark');const area=sessionStorage.getItem('homely_district');if(area){const label=document.getElementById('navbar-location-label');if(label)label.textContent=area==='All Istanbul'?area:area+', Istanbul';}})();
