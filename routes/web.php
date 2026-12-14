@@ -10,6 +10,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProviderApplicationController;
 use App\Http\Controllers\ProviderController;
 use App\Http\Controllers\ProviderDashboardController;
+use App\Http\Controllers\ProfileController;
 use App\Models\Service;
 use App\Models\Booking;
 use Illuminate\Support\Facades\Route;
@@ -28,6 +29,8 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::get('/my-bookings', [HomeController::class, 'myBookings'])->name('bookings.view');
     Route::get('/messages', [MessageController::class, 'index'])->name('messages.index');
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
