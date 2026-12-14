@@ -122,6 +122,7 @@ class ProviderDashboardTest extends TestCase
             ->assertOk()
             ->assertSee('Cancelled bookings')
             ->assertSee('Booking #'.$cancelled->id)
+            ->assertSee('bg-rose-50 text-rose-700', false)
             ->assertSee('>1</p>', false);
     }
 
