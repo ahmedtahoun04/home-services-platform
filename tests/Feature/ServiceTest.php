@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Models\Service;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class ServiceTest extends TestCase
@@ -94,6 +96,23 @@ class ServiceTest extends TestCase
             ->assertCreated();
 
         $this->assertDatabaseHas('services', ['name' => 'Water Heater Repair']);
+    }
+
+    public function test_admin_can_upload_a_service_photo(): void
+    {
+        Storage::fake('public');
+        $admin = $this->makeUser(User::ROLE_ADMIN);
+        $photo = UploadedFile::fake()->image('plumbing.jpg');
+
+        $response = $this->actingAs($admin)->post('/admin/services', array_merge(
+            $this->validPayload(),
+            ['image' => $photo]
+        ), ['Accept' => 'application/json']);
+
+        $response->assertCreated();
+        $service = Service::where('name', 'Water Heater Repair')->firstOrFail();
+        $this->assertNotNull($service->image_path);
+        Storage::disk('public')->assertExists($service->image_path);
     }
 
     public function test_service_validation_errors(): void

@@ -77,6 +77,13 @@
                     <p class="text-xs text-red-600 mt-1" data-error="description"></p>
                 </div>
 
+                <div>
+                    <label for="f_image" class="block text-sm font-medium text-slate-700 mb-1">Service photo (JPG, PNG, WEBP · max 5MB)</label>
+                    <input id="f_image" type="file" accept="image/jpeg,image/png,image/webp" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                    <p class="text-xs text-slate-500 mt-1">Choose a photo when adding a service, or select a new one when editing.</p>
+                    <p class="text-xs text-red-600 mt-1" data-error="image"></p>
+                </div>
+
                 <div class="grid grid-cols-2 gap-4">
                     <div>
                         <label for="f_price" class="block text-sm font-medium text-slate-700 mb-1">Price ($)</label>
@@ -203,6 +210,7 @@
         byId('f_price').value = service ? service.price : '';
         byId('f_rating').value = service ? service.rating : '';
         byId('f_active').checked = service ? !!service.is_active : true;
+        byId('f_image').value = '';
         byId('modal').classList.remove('hidden');
         byId('f_name').focus();
     }
@@ -218,22 +226,25 @@
         const rating = byId('f_rating').value.trim();
         const price = byId('f_price').value.trim();
 
-        // The rating cannot be null on the server, so an empty rating is sent as 0.
-        const payload = {
-            name: byId('f_name').value.trim(),
-            category: byId('f_category').value.trim(),
-            description: byId('f_description').value.trim(),
-            price: price === '' ? '' : Number(price),
-            rating: rating === '' ? 0 : Number(rating),
-            is_active: byId('f_active').checked
-        };
+        // Multipart form data allows the service photo to be uploaded with the other fields.
+        const payload = new FormData();
+        payload.append('name', byId('f_name').value.trim());
+        payload.append('category', byId('f_category').value.trim());
+        payload.append('description', byId('f_description').value.trim());
+        payload.append('price', price === '' ? '' : String(Number(price)));
+        payload.append('rating', rating === '' ? '0' : String(Number(rating)));
+        payload.append('is_active', byId('f_active').checked ? '1' : '0');
+        if (byId('f_image').files[0]) payload.append('image', byId('f_image').files[0]);
 
         const saveBtn = byId('saveBtn');
         saveBtn.disabled = true;
 
-        const res = editingId
-            ? await adminApi('/admin/services/' + editingId, { method: 'PUT', body: payload })
-            : await adminApi('/admin/services', { method: 'POST', body: payload });
+        // Laravel handles file uploads with method spoofing for update requests.
+        if (editingId) payload.append('_method', 'PUT');
+        const res = await adminApi(editingId ? '/admin/services/' + editingId : '/admin/services', {
+            method: 'POST',
+            body: payload
+        });
 
         saveBtn.disabled = false;
 
