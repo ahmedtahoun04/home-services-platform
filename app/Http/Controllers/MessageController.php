@@ -38,7 +38,12 @@ class MessageController extends Controller
                     });
             })
             ->withCount('messages')
-            ->latest()
+            ->withCount(['messages as unread_messages_count' => function ($messageQuery) use ($userId) {
+                $messageQuery->whereNull('read_at')->where('sender_id', '!=', $userId);
+            }])
+            ->withMax('messages', 'created_at')
+            ->latest('messages_max_created_at')
+            ->latest('created_at')
             ->paginate(12);
 
         return view('pages.messages.index', compact('bookings'));
