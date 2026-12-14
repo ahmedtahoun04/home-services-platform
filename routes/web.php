@@ -20,6 +20,7 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/my-bookings', [HomeController::class, 'myBookings'])->name('bookings.view');
+    Route::patch('/my-bookings/{booking}/cancel', [HomeController::class, 'cancelBooking'])->name('bookings.cancel');
     Route::get('/bookings', [BookingController::class, 'myBookings'])->name('bookings.index');
     Route::post('/bookings', [BookingController::class, 'store'])->name('bookings.store');
 });
