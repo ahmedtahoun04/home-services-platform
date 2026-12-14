@@ -288,6 +288,76 @@ class BookingTest extends TestCase
         }
     }
 
+    public function test_customer_cancellation_notifies_only_approved_providers_assigned_to_service(): void
+    {
+        \\Illuminate\\Support\\Carbon::setTestNow(\\Illuminate\\Support\\Carbon::parse('2026-12-15 08:00:00', 'Europe/Istanbul'));
+
+        try {
+            $customer = $this->makeUser();
+            $assignedProvider = $this->makeUser();
+            $unassignedProvider = $this->makeUser();
+            $pendingProvider = $this->makeUser();
+            $service = Service::factory()->create();
+
+            $approved = ProviderApplication::create([
+                'user_id' => $assignedProvider->id,
+                'phone' => '+90 555 111 2233',
+                'service_category' => $service->category,
+                'experience_years' => 3,
+                'district' => 'Şişli',
+                'bio' => 'Approved provider profile.',
+                'status' => ProviderApplication::STATUS_APPROVED,
+            ]);
+            $approved->services()->attach($service);
+
+            $pending = ProviderApplication::create([
+                'user_id' => $pendingProvider->id,
+                'phone' => '+90 555 111 2244',
+                'service_category' => $service->category,
+                'experience_years' => 2,
+                'district' => 'Şişli',
+                'bio' => 'Pending provider profile.',
+                'status' => ProviderApplication::STATUS_PENDING,
+            ]);
+            $pending->services()->attach($service);
+
+            $booking = Booking::factory()->create([
+                'user_id' => $customer->id,
+                'service_id' => $service->id,
+                'status' => Booking::STATUS_PENDING,
+                'booking_date' => '2026-12-16',
+                'booking_time' => '09:00 AM',
+            ]);
+
+            $this->actingAs($customer)
+                ->patch(route('bookings.cancel', $booking))
+                ->assertRedirect(route('bookings.view'))
+                ->assertSessionHas('success');
+
+            $this->assertDatabaseHas('notifications', [
+                'notifiable_id' => $assignedProvider->id,
+                'notifiable_type' => User::class,
+                'type' => HomelyNotification::class,
+            ]);
+            $this->assertDatabaseMissing('notifications', [
+                'notifiable_id' => $unassignedProvider->id,
+                'notifiable_type' => User::class,
+                'type' => HomelyNotification::class,
+            ]);
+            $this->assertDatabaseMissing('notifications', [
+                'notifiable_id' => $pendingProvider->id,
+                'notifiable_type' => User::class,
+                'type' => HomelyNotification::class,
+            ]);
+
+            $notification = $assignedProvider->notifications()->firstOrFail();
+            $this->assertSame('Booking cancelled', $notification->data['title']);
+            $this->assertSame(route('provider.dashboard'), $notification->data['url']);
+        } finally {
+            \\Illuminate\\Support\\Carbon::setTestNow();
+        }
+    }
+
     public function test_customer_cannot_cancel_another_users_booking(): void
     {
         $owner = $this->makeUser();
