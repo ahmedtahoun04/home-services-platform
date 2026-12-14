@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Booking;
 use App\Models\ProviderApplication;
+use App\Notifications\HomelyNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -57,6 +58,13 @@ class ProviderDashboardController extends Controller
         abort_unless($booking->canMoveTo($validated['status']), 422);
 
         $booking->update(['status' => $validated['status']]);
+        $booking->load('service');
+        $booking->user->notify(new HomelyNotification(
+            'Booking status updated',
+            'Your '.$booking->service->name.' booking is now '.$booking->status.'.',
+            route('bookings.view'),
+            'booking'
+        ));
 
         return back()->with('success', 'Booking status updated successfully.');
     }
