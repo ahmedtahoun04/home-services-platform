@@ -17,6 +17,7 @@ class ServiceResource extends JsonResource
             'price' => (float) $this->price,
             'rating' => (float) $this->rating,
             'is_active' => (bool) $this->is_active,
+            'image_url' => $this->image_path ? asset('storage/'.$this->image_path) : null,
             'created_at' => $this->created_at?->toISOString(),
         ];
     }
