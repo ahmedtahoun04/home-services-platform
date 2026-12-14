@@ -36,6 +36,7 @@
                     @if($unreadMessagesCount > 0)<span class="ml-1 inline-flex min-w-5 h-5 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white">{{ $unreadMessagesCount > 99 ? '99+' : $unreadMessagesCount }}</span>@endif
                 </a>
                 <a href="{{ route('bookings.view') }}" class="px-3 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">My Bookings</a>
+                <a href="{{ route('profile.edit') }}" class="px-3 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">My Profile</a>
                 <a href="{{ route('provider-application.create') }}" class="px-3 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Become a Provider</a>
                 @if(\App\Models\ProviderApplication::query()->where('user_id', auth()->id())->where('status', \App\Models\ProviderApplication::STATUS_APPROVED)->exists())
                     <a href="{{ route('provider.dashboard') }}" class="px-3 py-2 rounded-xl text-sm font-bold text-homely-teal hover:bg-teal-50 dark:hover:bg-slate-800">Provider Dashboard</a>
@@ -65,6 +66,7 @@
         <a href="{{ route('providers.index') }}" class="block rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">Providers</a>
         @auth
             <a href="{{ route('bookings.view') }}" class="block rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">My Bookings</a>
+            <a href="{{ route('profile.edit') }}" class="block rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">My Profile</a>
             <a href="{{ route('notifications.index') }}" class="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">
                 <span>Notifications</span>
                 @php($mobileUnreadNotifications = auth()->user()->unreadNotifications()->count())
