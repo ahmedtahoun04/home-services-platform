@@ -53,7 +53,7 @@ class MessageController extends Controller
     {
         abort_unless($this->canAccess($booking, (int) $request->user()->id), 404);
 
-        $booking->load(['service', 'user']);
+        $booking->load(['service.providers.user', 'user']);
         $messages = $booking->messages()->with('sender')->oldest()->get();
 
         $booking->messages()
@@ -62,8 +62,11 @@ class MessageController extends Controller
             ->update(['read_at' => now()]);
 
         $isProvider = (int) $booking->user_id !== (int) $request->user()->id;
+        $conversationPartner = $isProvider
+            ? $booking->user->name
+            : $booking->service->providers->pluck('user.name')->filter()->unique()->implode(', ');
 
-        return view('pages.messages.show', compact('booking', 'messages', 'isProvider'));
+        return view('pages.messages.show', compact('booking', 'messages', 'isProvider', 'conversationPartner'));
     }
 
     public function store(Request $request, Booking $booking): RedirectResponse
