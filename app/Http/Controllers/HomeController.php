@@ -35,12 +35,26 @@ class HomeController extends Controller
 
     public function myBookings(Request $request): View
     {
-        $bookings = Booking::with('service')
-            ->where('user_id', $request->user()->id)
-            ->latest()
-            ->paginate(10);
+        $tab = $request->query('tab', 'upcoming');
+        if (! in_array($tab, ['upcoming', 'past', 'cancelled'], true)) {
+            $tab = 'upcoming';
+        }
 
-        return view('pages.my-bookings', compact('bookings'));
+        $bookingQuery = Booking::with('service')
+            ->where('user_id', $request->user()->id);
+
+        match ($tab) {
+            'past' => $bookingQuery->where('status', Booking::STATUS_COMPLETED),
+            'cancelled' => $bookingQuery->where('status', Booking::STATUS_CANCELLED),
+            default => $bookingQuery->whereIn('status', [Booking::STATUS_PENDING, Booking::STATUS_APPROVED]),
+        };
+
+        $bookings = $bookingQuery->latest('booking_date')
+            ->latest('booking_time')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('pages.my-bookings', compact('bookings', 'tab'));
     }
 
     public function cancelBooking(Request $request, Booking $booking): RedirectResponse
