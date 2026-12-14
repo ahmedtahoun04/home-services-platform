@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\BookingController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\HomeController;
 use App\Models\Service;
+use App\Models\Booking;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -26,7 +27,14 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/dashboard', fn () => view('admin.dashboard', ['serviceCount' => Service::count()]))->name('dashboard');
+    Route::get('/dashboard', fn () => view('admin.dashboard', [
+        'serviceCount' => Service::count(),
+        'activeServiceCount' => Service::active()->count(),
+        'bookingCount' => Booking::count(),
+        'pendingBookingCount' => Booking::where('status', Booking::STATUS_PENDING)->count(),
+    ]))->name('dashboard');
+    Route::view('/bookings/manage', 'admin.bookings.index')->name('pages.bookings');
+    Route::view('/services/manage', 'admin.services.index')->name('pages.services');
     Route::apiResource('services', AdminServiceController::class);
     Route::get('/bookings', [BookingController::class, 'index'])->name('bookings.index');
     Route::patch('/bookings/{booking}/status', [BookingController::class, 'updateStatus'])->name('bookings.status');
