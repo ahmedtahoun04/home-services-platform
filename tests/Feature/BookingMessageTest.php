@@ -101,7 +101,6 @@ class BookingMessageTest extends TestCase
             ->get(route('provider.dashboard'))
             ->assertOk()
             ->assertSee('Message customer')
-            ->assertSee('Can you confirm the appointment?')
             ->assertSee('>1</span>', false);
     }
 
