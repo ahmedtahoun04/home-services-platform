@@ -1,0 +1,80 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Booking;
+use App\Models\BookingMessage;
+use App\Models\ProviderApplication;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class MessageController extends Controller
+{
+    private function canAccess(Booking $booking, int $userId): bool
+    {
+        if ((int) $booking->user_id === $userId) {
+            return true;
+        }
+
+        return ProviderApplication::query()
+            ->where('user_id', $userId)
+            ->where('status', ProviderApplication::STATUS_APPROVED)
+            ->whereHas('services', fn ($query) => $query->where('services.id', $booking->service_id))
+            ->exists();
+    }
+
+    public function index(Request $request): View
+    {
+        $userId = (int) $request->user()->id;
+
+        $bookings = Booking::query()
+            ->with(['service', 'user'])
+            ->where(function ($query) use ($userId) {
+                $query->where('user_id', $userId)
+                    ->orWhereHas('service.providers', function ($providerQuery) use ($userId) {
+                        $providerQuery->where('provider_applications.user_id', $userId)
+                            ->where('provider_applications.status', ProviderApplication::STATUS_APPROVED);
+                    });
+            })
+            ->withCount('messages')
+            ->latest()
+            ->paginate(12);
+
+        return view('pages.messages.index', compact('bookings'));
+    }
+
+    public function show(Request $request, Booking $booking): View
+    {
+        abort_unless($this->canAccess($booking, (int) $request->user()->id), 404);
+
+        $booking->load(['service', 'user']);
+        $messages = $booking->messages()->with('sender')->oldest()->get();
+
+        $booking->messages()
+            ->whereNull('read_at')
+            ->where('sender_id', '!=', $request->user()->id)
+            ->update(['read_at' => now()]);
+
+        $isProvider = (int) $booking->user_id !== (int) $request->user()->id;
+
+        return view('pages.messages.show', compact('booking', 'messages', 'isProvider'));
+    }
+
+    public function store(Request $request, Booking $booking): RedirectResponse
+    {
+        abort_unless($this->canAccess($booking, (int) $request->user()->id), 404);
+
+        $validated = $request->validate([
+            'body' => ['required', 'string', 'min:1', 'max:3000'],
+        ]);
+
+        BookingMessage::create([
+            'booking_id' => $booking->id,
+            'sender_id' => $request->user()->id,
+            'body' => trim($validated['body']),
+        ]);
+
+        return redirect()->route('messages.show', $booking)->withFragment('latest-message');
+    }
+}
