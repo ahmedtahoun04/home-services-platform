@@ -26,7 +26,17 @@ class BookingController extends Controller
 
     public function store(BookingRequest $request): JsonResponse|RedirectResponse
     {
-        $booking = new Booking($request->validated());
+        $validated = $request->validated();
+        $district = $validated['district'];
+        unset($validated['district']);
+
+        $address = trim($validated['address'] ?? '');
+        $districtSuffix = ', '.$district.', Istanbul';
+        if (! str_ends_with($address, $districtSuffix)) {
+            $validated['address'] = $address.$districtSuffix;
+        }
+
+        $booking = new Booking($validated);
         $booking->user_id = $request->user()->id;
         $booking->status = Booking::STATUS_PENDING;
         $booking->save();
