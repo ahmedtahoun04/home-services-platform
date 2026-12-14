@@ -290,7 +290,7 @@ class BookingTest extends TestCase
 
     public function test_customer_cancellation_notifies_only_approved_providers_assigned_to_service(): void
     {
-        \\Illuminate\\Support\\Carbon::setTestNow(\\Illuminate\\Support\\Carbon::parse('2026-12-15 08:00:00', 'Europe/Istanbul'));
+        \Illuminate\Support\Carbon::setTestNow(\Illuminate\Support\Carbon::parse('2026-12-15 08:00:00', 'Europe/Istanbul'));
 
         try {
             $customer = $this->makeUser();
@@ -354,7 +354,7 @@ class BookingTest extends TestCase
             $this->assertSame('Booking cancelled', $notification->data['title']);
             $this->assertSame(route('provider.dashboard'), $notification->data['url']);
         } finally {
-            \\Illuminate\\Support\\Carbon::setTestNow();
+            \Illuminate\Support\Carbon::setTestNow();
         }
     }
 
