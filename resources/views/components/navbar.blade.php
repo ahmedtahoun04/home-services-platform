@@ -46,6 +46,7 @@
             @endauth
         </nav>
         <div class="flex items-center gap-2">
+            <button type="button" class="lg:hidden p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300" onclick="document.getElementById('mobile-navigation').classList.toggle('hidden')" aria-label="Toggle navigation" aria-controls="mobile-navigation" aria-expanded="false"><i data-lucide="menu" class="w-5 h-5"></i></button>
             <button type="button" onclick="toggleHomelyTheme()" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:border-homely-teal transition" title="Toggle Dark/Light Mode" aria-label="Toggle Dark/Light Mode"><i id="theme-icon" data-lucide="moon" class="w-4 h-4"></i></button>
             <div class="flex items-center gap-2">
                 @auth
@@ -58,6 +59,30 @@
             </div>
         </div>
     </div>
+    <nav id="mobile-navigation" class="hidden lg:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3 space-y-1" aria-label="Mobile navigation">
+        <a href="{{ route('home') }}" class="block rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">Home</a>
+        <a href="{{ route('home') }}#providers" class="block rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">Services</a>
+        <a href="{{ route('providers.index') }}" class="block rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">Providers</a>
+        @auth
+            <a href="{{ route('bookings.view') }}" class="block rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">My Bookings</a>
+            <a href="{{ route('notifications.index') }}" class="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">
+                <span>Notifications</span>
+                @php($mobileUnreadNotifications = auth()->user()->unreadNotifications()->count())
+                @if($mobileUnreadNotifications > 0)<span class="rounded-full bg-rose-500 px-2 py-0.5 text-[10px] font-bold text-white">{{ $mobileUnreadNotifications > 99 ? '99+' : $mobileUnreadNotifications }}</span>@endif
+            </a>
+            <a href="{{ route('messages.index') }}" class="block rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">Messages</a>
+            <a href="{{ route('provider-application.create') }}" class="block rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">Become a Provider</a>
+            @if(\App\Models\ProviderApplication::query()->where('user_id', auth()->id())->where('status', \App\Models\ProviderApplication::STATUS_APPROVED)->exists())
+                <a href="{{ route('provider.dashboard') }}" class="block rounded-xl px-3 py-2.5 text-sm font-bold text-homely-teal hover:bg-teal-50 dark:hover:bg-slate-800">Provider Dashboard</a>
+            @endif
+            @if(auth()->user()->isAdmin())
+                <a href="{{ route('admin.dashboard') }}" class="block rounded-xl px-3 py-2.5 text-sm font-bold text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-slate-800">Admin Panel</a>
+            @endif
+        @else
+            <a href="{{ route('login') }}" class="block rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">Log In</a>
+            <a href="{{ route('register') }}" class="block rounded-xl px-3 py-2.5 text-sm font-semibold text-homely-teal hover:bg-teal-50 dark:hover:bg-slate-800">Sign Up</a>
+        @endauth
+    </nav>
 </header>
 <script>
 function filterDistrictOptions(){const q=document.getElementById('district-search-input').value.toLowerCase();document.querySelectorAll('.district-option').forEach(el=>el.classList.toggle('hidden',!el.textContent.toLowerCase().includes(q)));}
