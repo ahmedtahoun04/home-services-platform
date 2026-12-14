@@ -25,7 +25,8 @@ class BookingTest extends TestCase
         return array_merge([
             'service_id' => $service->id,
             'booking_date' => now()->addDays(2)->toDateString(),
-            'booking_time' => '10:30',
+            'booking_time' => '10:30 AM',
+            'district' => 'Zeytinburnu',
             'address' => 'Some Street 1, Istanbul',
             'notes' => 'Please call before arriving',
         ], $overrides);
