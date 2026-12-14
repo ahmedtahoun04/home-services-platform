@@ -104,6 +104,21 @@ class BookingMessageTest extends TestCase
             ->assertSee('>1</span>', false);
     }
 
+
+    public function test_whitespace_only_booking_messages_are_rejected(): void
+    {
+        $customer = User::factory()->create();
+        $booking = Booking::factory()->create(['user_id' => $customer->id]);
+
+        $this->actingAs($customer)
+            ->from(route('messages.show', $booking))
+            ->post(route('messages.store', $booking), ['body' => "   \n\t  "])
+            ->assertRedirect(route('messages.show', $booking))
+            ->assertSessionHasErrors('body');
+
+        $this->assertDatabaseCount('booking_messages', 0);
+    }
+
     public function test_guest_cannot_open_messages(): void
     {
         $this->get(route('messages.index'))->assertRedirect(route('login'));
