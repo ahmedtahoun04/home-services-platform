@@ -161,6 +161,71 @@ class BookingTest extends TestCase
         $this->getJson('/bookings')->assertUnauthorized();
     }
 
+    // ---------- Customer: cancellation ----------
+
+    public function test_customer_can_cancel_their_own_booking_more_than_24_hours_ahead(): void
+    {
+        \\Illuminate\\Support\\Carbon::setTestNow(\\Illuminate\\Support\\Carbon::parse('2026-12-15 08:00:00', 'Europe/Istanbul'));
+
+        try {
+            $customer = $this->makeUser();
+            $booking = Booking::factory()->create([
+                'user_id' => $customer->id,
+                'status' => Booking::STATUS_PENDING,
+                'booking_date' => '2026-12-16',
+                'booking_time' => '09:00 AM',
+            ]);
+
+            $this->actingAs($customer)
+                ->from(route('bookings.view'))
+                ->patch(route('bookings.cancel', $booking))
+                ->assertRedirect(route('bookings.view'))
+                ->assertSessionHas('success');
+
+            $this->assertDatabaseHas('bookings', ['id' => $booking->id, 'status' => Booking::STATUS_CANCELLED]);
+        } finally {
+            \\Illuminate\\Support\\Carbon::setTestNow();
+        }
+    }
+
+    public function test_customer_cannot_cancel_another_users_booking(): void
+    {
+        $owner = $this->makeUser();
+        $otherCustomer = $this->makeUser();
+        $booking = Booking::factory()->create(['user_id' => $owner->id, 'booking_date' => now()->addDays(3)->toDateString()]);
+
+        $this->actingAs($otherCustomer)
+            ->patch(route('bookings.cancel', $booking))
+            ->assertNotFound();
+
+        $this->assertDatabaseHas('bookings', ['id' => $booking->id, 'status' => Booking::STATUS_PENDING]);
+    }
+
+    public function test_customer_cannot_cancel_booking_less_than_24_hours_ahead(): void
+    {
+        \\Illuminate\\Support\\Carbon::setTestNow(\\Illuminate\\Support\\Carbon::parse('2026-12-15 10:00:00', 'Europe/Istanbul'));
+
+        try {
+            $customer = $this->makeUser();
+            $booking = Booking::factory()->create([
+                'user_id' => $customer->id,
+                'status' => Booking::STATUS_PENDING,
+                'booking_date' => '2026-12-16',
+                'booking_time' => '08:00 AM',
+            ]);
+
+            $this->actingAs($customer)
+                ->from(route('bookings.view'))
+                ->patch(route('bookings.cancel', $booking))
+                ->assertRedirect(route('bookings.view'))
+                ->assertSessionHas('error');
+
+            $this->assertDatabaseHas('bookings', ['id' => $booking->id, 'status' => Booking::STATUS_PENDING]);
+        } finally {
+            \\Illuminate\\Support\\Carbon::setTestNow();
+        }
+    }
+
     // ---------- Admin: list ----------
 
     public function test_guest_and_customer_cannot_use_admin_bookings(): void
