@@ -9,6 +9,7 @@
             <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">My Bookings</h1>
             <p class="text-sm text-slate-500 dark:text-slate-400">Track upcoming visits, past history, and your booking records.</p>
         </div>
+        <a href="{{ route('messages.index') }}" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold transition inline-flex items-center gap-2"><i data-lucide="message-circle" class="w-4 h-4"></i> Messages</a>
         <a href="{{ route('home') }}#services" class="px-4 py-2 rounded-xl bg-homely-teal hover:bg-homely-tealHover text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-2"><i data-lucide="plus" class="w-4 h-4"></i> New Booking</a>
     </div>
 
