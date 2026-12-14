@@ -21,6 +21,12 @@ class NotificationController extends Controller
         $item->markAsRead();
 
         $url = $item->data['url'] ?? route('notifications.index');
+        $destinationHost = parse_url($url, PHP_URL_HOST);
+
+        // Notification destinations must stay on this application; never create an open redirect.
+        if ($destinationHost !== null && ! hash_equals($request->getHost(), $destinationHost)) {
+            $url = route('notifications.index');
+        }
 
         return redirect()->to($url);
     }
