@@ -35,6 +35,10 @@ class ProviderDashboardController extends Controller
         ];
 
         $bookings = $bookingQuery->with(['service', 'user'])
+            ->withCount(['messages as unread_messages_count' => function ($messageQuery) use ($request) {
+                $messageQuery->whereNull('read_at')
+                    ->where('sender_id', '!=', $request->user()->id);
+            }])
             ->latest('booking_date')
             ->latest('booking_time')
             ->paginate(15);
