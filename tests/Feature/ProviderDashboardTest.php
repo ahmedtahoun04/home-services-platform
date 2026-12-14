@@ -78,6 +78,29 @@ class ProviderDashboardTest extends TestCase
         $this->assertSame('Booking status updated', $notification->data['title']);
     }
 
+
+    public function test_provider_can_filter_dashboard_bookings_by_status(): void
+    {
+        $providerUser = User::factory()->create();
+        $service = Service::factory()->create();
+        $this->approvedProviderWithService($providerUser, $service);
+
+        $pending = Booking::factory()->create([
+            'service_id' => $service->id,
+            'status' => Booking::STATUS_PENDING,
+        ]);
+        $approved = Booking::factory()->create([
+            'service_id' => $service->id,
+            'status' => Booking::STATUS_APPROVED,
+        ]);
+
+        $this->actingAs($providerUser)
+            ->get(route('provider.dashboard', ['status' => Booking::STATUS_APPROVED]))
+            ->assertOk()
+            ->assertSee('Booking #'.$approved->id)
+            ->assertDontSee('Booking #'.$pending->id);
+    }
+
     public function test_provider_cannot_update_booking_for_unassigned_service(): void
     {
         $providerUser = User::factory()->create();
