@@ -146,6 +146,34 @@ class BookingMessageTest extends TestCase
         $this->assertDatabaseCount('booking_messages', 0);
     }
 
+    public function test_provider_reply_notifies_customer_and_customer_can_read_it(): void
+    {
+        $customer = User::factory()->create();
+        $providerUser = User::factory()->create();
+        $service = Service::factory()->create();
+        $booking = Booking::factory()->create([
+            'user_id' => $customer->id,
+            'service_id' => $service->id,
+        ]);
+        $this->providerFor($providerUser, $service);
+
+        $this->actingAs($providerUser)
+            ->post(route('messages.store', $booking), ['body' => 'I can confirm your appointment.'])
+            ->assertRedirect(route('messages.show', $booking).'#latest-message');
+
+        $notification = $customer->notifications()->firstOrFail();
+        $this->assertSame('New booking message', $notification->data['title']);
+        $this->assertSame(route('messages.show', $booking), $notification->data['url']);
+
+        $message = $booking->messages()->firstOrFail();
+        $this->actingAs($customer)
+            ->get(route('messages.show', $booking))
+            ->assertOk()
+            ->assertSee('I can confirm your appointment.');
+
+        $this->assertNotNull($message->fresh()->read_at);
+    }
+
     public function test_guest_cannot_open_messages(): void
     {
         $this->get(route('messages.index'))->assertRedirect(route('login'));
