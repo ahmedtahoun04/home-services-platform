@@ -83,6 +83,28 @@ class BookingMessageTest extends TestCase
         $this->assertDatabaseCount('booking_messages', 0);
     }
 
+
+    public function test_provider_dashboard_displays_unread_message_count_for_its_bookings(): void
+    {
+        $customer = User::factory()->create();
+        $providerUser = User::factory()->create();
+        $service = Service::factory()->create();
+        $booking = Booking::factory()->create(['user_id' => $customer->id, 'service_id' => $service->id]);
+        $this->providerFor($providerUser, $service);
+
+        $booking->messages()->create([
+            'sender_id' => $customer->id,
+            'body' => 'Can you confirm the appointment?',
+        ]);
+
+        $this->actingAs($providerUser)
+            ->get(route('provider.dashboard'))
+            ->assertOk()
+            ->assertSee('Message customer')
+            ->assertSee('Can you confirm the appointment?')
+            ->assertSee('>1</span>', false);
+    }
+
     public function test_guest_cannot_open_messages(): void
     {
         $this->get(route('messages.index'))->assertRedirect(route('login'));
