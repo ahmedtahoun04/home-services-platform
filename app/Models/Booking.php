@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Carbon\Carbon;
 
 class Booking extends Model
 {
@@ -61,10 +62,16 @@ class Booking extends Model
             return false;
         }
 
-        $appointment = $this->booking_date->copy()->setTimeFromTimeString(
-            date('H:i:s', strtotime($this->booking_time))
-        );
+        try {
+            $appointment = Carbon::createFromFormat(
+                'Y-m-d h:i A',
+                $this->booking_date->format('Y-m-d').' '.$this->booking_time,
+                'Europe/Istanbul'
+            );
+        } catch (\Carbon\Exceptions\InvalidFormatException $exception) {
+            return false;
+        }
 
-        return now()->diffInHours($appointment, false) >= 24;
+        return $appointment !== false && now('Europe/Istanbul')->addHours(24)->lte($appointment);
     }
 }
