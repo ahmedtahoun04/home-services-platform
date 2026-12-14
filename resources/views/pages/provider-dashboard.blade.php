@@ -14,7 +14,17 @@
     </div>
 
     @if(session('success'))
-        <div class="mb-5 rounded-xl bg-emerald-50 text-emerald-800 px-4 py-3 text-sm">{{ session('success') }}</div>
+        <div role="status" aria-live="polite" class="mb-5 rounded-xl bg-emerald-50 text-emerald-800 px-4 py-3 text-sm">{{ session('success') }}</div>
+    @endif
+    @if($errors->any())
+        <div role="alert" aria-live="assertive" class="mb-5 rounded-xl border border-rose-200 bg-rose-50 text-rose-800 px-4 py-3 text-sm">
+            <p class="font-bold">The booking could not be updated.</p>
+            <ul class="mt-2 list-disc list-inside space-y-1">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
     @endif
 
     <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-8">
@@ -49,7 +59,7 @@
                         @if($booking->notes)<p class="text-sm text-slate-500 mt-2">{{ $booking->notes }}</p>@endif
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <span class="rounded-full px-3 py-1 text-xs font-bold {{ $booking->status === \App\Models\Booking::STATUS_COMPLETED ? 'bg-slate-100 text-slate-700' : ($booking->status === \App\Models\Booking::STATUS_APPROVED ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700') }}">{{ $booking->status }}</span>
+                        <span @class(['rounded-full px-3 py-1 text-xs font-bold', 'bg-slate-100 text-slate-700' => $booking->status === \App\Models\Booking::STATUS_COMPLETED, 'bg-emerald-50 text-emerald-700' => $booking->status === \App\Models\Booking::STATUS_APPROVED, 'bg-rose-50 text-rose-700' => $booking->status === \App\Models\Booking::STATUS_CANCELLED, 'bg-amber-50 text-amber-700' => $booking->status === \App\Models\Booking::STATUS_PENDING])>{{ $booking->status }}</span>
                         <a href="{{ route('messages.show', $booking) }}" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-bold hover:border-homely-teal">
                             Message customer
                             @if($booking->unread_messages_count > 0)
