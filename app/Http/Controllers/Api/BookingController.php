@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\BookingRequest;
 use App\Http\Resources\BookingResource;
 use App\Models\Booking;
+use App\Models\ProviderApplication;
+use App\Notifications\HomelyNotification;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
@@ -41,6 +43,24 @@ class BookingController extends Controller
         $booking->status = Booking::STATUS_PENDING;
         $booking->save();
         $booking->load('service');
+
+        // Notify only approved providers who are assigned to this service.
+        $providerIds = ProviderApplication::query()
+            ->where('status', ProviderApplication::STATUS_APPROVED)
+            ->whereHas('services', fn ($query) => $query->where('services.id', $booking->service_id))
+            ->pluck('user_id');
+
+        foreach ($providerIds->unique() as $providerId) {
+            $provider = \App\Models\User::find($providerId);
+            if ($provider) {
+                $provider->notify(new HomelyNotification(
+                    'New booking request',
+                    'A customer requested '.$booking->service->name.'.',
+                    route('provider.dashboard'),
+                    'booking'
+                ));
+            }
+        }
 
         if (! $request->expectsJson()) {
             return redirect()->route('bookings.view')->with('success', 'Your booking has been submitted successfully.');
