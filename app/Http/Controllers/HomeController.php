@@ -67,6 +67,25 @@ class HomeController extends Controller
 
         $booking->status = Booking::STATUS_CANCELLED;
         $booking->save();
+        $booking->load('service');
+
+        // Notify only approved providers assigned to this service.
+        $providerIds = ProviderApplication::query()
+            ->where('status', ProviderApplication::STATUS_APPROVED)
+            ->whereHas('services', fn ($query) => $query->where('services.id', $booking->service_id))
+            ->pluck('user_id');
+
+        foreach ($providerIds->unique() as $providerId) {
+            $provider = \\App\\Models\\User::find($providerId);
+            if ($provider) {
+                $provider->notify(new HomelyNotification(
+                    'Booking cancelled',
+                    'A customer cancelled the '.$booking->service->name.' booking.',
+                    route('provider.dashboard'),
+                    'booking'
+                ));
+            }
+        }
 
         return redirect()->route('bookings.view')->with('success', 'Your booking has been cancelled successfully.');
     }
