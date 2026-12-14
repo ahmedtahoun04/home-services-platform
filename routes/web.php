@@ -6,12 +6,15 @@ use App\Http\Controllers\Api\BookingController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProviderApplicationController;
+use App\Http\Controllers\ProviderController;
 use App\Models\Service;
 use App\Models\Booking;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/services/{id}', [HomeController::class, 'showService'])->whereNumber('id')->name('service.details');
+Route::get('/providers', [ProviderController::class, 'index'])->name('providers.index');
+Route::get('/providers/{provider}', [ProviderController::class, 'show'])->name('providers.show');
 
 Route::middleware('guest')->group(function () {
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
