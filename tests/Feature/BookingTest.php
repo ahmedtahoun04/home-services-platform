@@ -235,4 +235,65 @@ class BookingTest extends TestCase
 
         $this->assertDatabaseHas('services', ['id' => $service->id]);
     }
+
+    public function test_browser_booking_submission_redirects_to_my_bookings(): void
+    {
+        $customer = $this->makeUser();
+        $service = Service::factory()->create();
+
+        $this->actingAs($customer)
+            ->from(route('service.details', $service->id))
+            ->post(route('bookings.store'), $this->payload($service))
+            ->assertRedirect(route('bookings.view'))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('bookings', [
+            'user_id' => $customer->id,
+            'service_id' => $service->id,
+            'status' => Booking::STATUS_PENDING,
+        ]);
+    }
+
+    public function test_service_details_page_uses_selected_active_service(): void
+    {
+        $service = Service::factory()->create([
+            'name' => 'Kitchen Sink Repair',
+            'category' => 'Plumbing',
+            'price' => 175,
+        ]);
+
+        $this->get(route('service.details', $service->id))
+            ->assertOk()
+            ->assertSee('Kitchen Sink Repair')
+            ->assertSee('Plumbing')
+            ->assertSee('$175.00')
+            ->assertSee('name="service_id" value="'.$service->id.'"', false);
+    }
+
+    public function test_inactive_service_details_are_not_publicly_available(): void
+    {
+        $service = Service::factory()->create(['is_active' => false]);
+
+        $this->get(route('service.details', $service->id))->assertNotFound();
+    }
+
+    public function test_customer_sees_only_their_real_bookings_on_my_bookings_page(): void
+    {
+        $customer = $this->makeUser();
+        $other = $this->makeUser();
+        $ownBooking = Booking::factory()->create(['user_id' => $customer->id]);
+        $otherBooking = Booking::factory()->create(['user_id' => $other->id]);
+
+        $this->actingAs($customer)
+            ->get(route('bookings.view'))
+            ->assertOk()
+            ->assertSee($ownBooking->service->name)
+            ->assertDontSee($otherBooking->service->name);
+    }
+
+    public function test_guest_is_redirected_from_my_bookings_page(): void
+    {
+        $this->get(route('bookings.view'))->assertRedirect(route('login'));
+    }
+
 }
