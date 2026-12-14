@@ -29,8 +29,20 @@
         <div id="service-list" class="divide-y divide-slate-100"><p class="p-8 text-center text-sm text-slate-500">Loading services…</p></div>
     </section>
 </div>
+<div id="edit-service-modal" class="hidden fixed inset-0 z-40 bg-slate-900/60 p-4 items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="edit-service-title">
+  <div class="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl">
+    <div class="flex items-center justify-between mb-4"><h2 id="edit-service-title" class="text-lg font-bold text-slate-900">Edit service</h2><button type="button" id="close-edit-service" class="text-slate-500" aria-label="Close">✕</button></div>
+    <form id="edit-service-form" class="space-y-3">
+      <input type="hidden" name="id">
+      <label class="block text-xs font-semibold text-slate-600">Service name<input name="name" required maxlength="255" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></label>
+      <label class="block text-xs font-semibold text-slate-600">Category<input name="category" required maxlength="100" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></label>
+      <label class="block text-xs font-semibold text-slate-600">Description<textarea name="description" maxlength="2000" rows="3" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></textarea></label>
+      <label class="block text-xs font-semibold text-slate-600">Price (USD)<input name="price" required type="number" min="0" step="0.01" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></label>
+      <div class="flex justify-end gap-2 pt-2"><button type="button" id="cancel-edit-service" class="rounded-lg border border-slate-300 px-4 py-2 text-sm">Cancel</button><button class="rounded-lg bg-tealPrimary px-4 py-2 text-sm font-bold text-white">Save changes</button></div>
+    </form>
+  </div>
+</div>
 @endsection
-
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
@@ -39,6 +51,8 @@ document.addEventListener('DOMContentLoaded', function () {
     const error = document.getElementById('service-error');
     const search = document.getElementById('service-search');
     const form = document.getElementById('create-service-form');
+    const editModal = document.getElementById('edit-service-modal');
+    const editForm = document.getElementById('edit-service-form');
     const esc = window.adminEsc;
     let timer;
     function showError(message) { error.textContent = message; error.classList.remove('hidden'); }
@@ -54,7 +68,7 @@ document.addEventListener('DOMContentLoaded', function () {
             return '<article class="p-4 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">' +
                 '<div class="min-w-0"><div class="font-bold text-slate-800">' + esc(service.name) + '</div><div class="text-xs text-slate-500 mt-1">' + esc(service.category) + ' · $' + Number(service.price).toFixed(2) + '</div><p class="text-xs text-slate-500 mt-1">' + esc(service.description || '') + '</p></div>' +
                 '<div class="flex items-center gap-3 shrink-0"><span class="text-xs font-bold ' + (service.is_active ? 'text-emerald-700' : 'text-slate-500') + '">' + (service.is_active ? 'Active' : 'Inactive') + '</span>' +
-                '<button type="button" data-id="' + service.id + '" data-active="' + (service.is_active ? '1' : '0') + '" class="toggle-service rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold hover:border-tealPrimary">' + (service.is_active ? 'Deactivate' : 'Activate') + '</button></div></article>';
+                '<button type="button" data-id="' + service.id + '" class="edit-service rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold hover:border-tealPrimary">Edit</button>' + '<button type="button" data-id="' + service.id + '" data-active="' + (service.is_active ? '1' : '0') + '" class="toggle-service rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold hover:border-tealPrimary">' + (service.is_active ? 'Deactivate' : 'Activate') + '</button></div></article>';
         }).join('');
     }
     form.addEventListener('submit', async function (event) {
@@ -73,20 +87,46 @@ document.addEventListener('DOMContentLoaded', function () {
         loadServices();
     });
     list.addEventListener('click', async function (event) {
+        const editButton = event.target.closest('.edit-service');
+        if (editButton) {
+            const response = await window.adminApi(endpoint + '/' + editButton.dataset.id);
+            if (!response.ok) { showError((response.data && response.data.message) || 'Could not load service details.'); return; }
+            const service = response.data.data || response.data;
+            editForm.elements.id.value = service.id;
+            editForm.elements.name.value = service.name || '';
+            editForm.elements.category.value = service.category || '';
+            editForm.elements.description.value = service.description || '';
+            editForm.elements.price.value = service.price ?? '';
+            editModal.classList.remove('hidden');
+            editModal.classList.add('flex');
+            return;
+        }
         const button = event.target.closest('.toggle-service');
         if (!button) return;
         button.disabled = true;
         const active = button.dataset.active === '1';
-        const response = await window.adminApi(endpoint + '/' + button.dataset.id, {
-            method: 'PATCH',
-            body: { is_active: !active }
-        });
+        const response = await window.adminApi(endpoint + '/' + button.dataset.id, { method: 'PATCH', body: { is_active: !active } });
+        if (!response.ok) { showError((response.data && response.data.message) || 'Could not update service.'); button.disabled = false; return; }
+        window.adminToast('Service visibility updated.', 'success');
+        loadServices();
+    });
+    function closeEditModal() { editModal.classList.add('hidden'); editModal.classList.remove('flex'); }
+    document.getElementById('close-edit-service').addEventListener('click', closeEditModal);
+    document.getElementById('cancel-edit-service').addEventListener('click', closeEditModal);
+    editModal.addEventListener('click', function (event) { if (event.target === editModal) closeEditModal(); });
+    document.addEventListener('keydown', function (event) { if (event.key === 'Escape') closeEditModal(); });
+    editForm.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        const id = editForm.elements.id.value;
+        const values = { name: editForm.elements.name.value.trim(), category: editForm.elements.category.value.trim(), description: editForm.elements.description.value.trim(), price: Number(editForm.elements.price.value) };
+        const response = await window.adminApi(endpoint + '/' + id, { method: 'PUT', body: values });
         if (!response.ok) {
-            showError((response.data && response.data.message) || 'Could not update service.');
-            button.disabled = false;
+            const errors = response.data && response.data.errors;
+            showError(errors ? Object.values(errors).flat().join(' ') : ((response.data && response.data.message) || 'Could not save service.'));
             return;
         }
-        window.adminToast('Service visibility updated.', 'success');
+        closeEditModal();
+        window.adminToast('Service updated successfully.', 'success');
         loadServices();
     });
     search.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(loadServices, 250); });
