@@ -13,21 +13,20 @@ class Booking extends Model
     public const STATUS_PENDING = 'Pending';
     public const STATUS_APPROVED = 'Approved';
     public const STATUS_COMPLETED = 'Completed';
+    public const STATUS_CANCELLED = 'Cancelled';
 
     public const STATUSES = [
         self::STATUS_PENDING,
         self::STATUS_APPROVED,
         self::STATUS_COMPLETED,
+        self::STATUS_CANCELLED,
     ];
 
-    /** The only allowed moves: Pending -> Approved -> Completed. */
     private const NEXT_STATUS = [
         self::STATUS_PENDING => self::STATUS_APPROVED,
         self::STATUS_APPROVED => self::STATUS_COMPLETED,
     ];
 
-    // user_id and status are NOT fillable: the server sets them, so a customer
-    // cannot book on behalf of someone else or choose their own status.
     protected $fillable = [
         'service_id',
         'booking_date',
@@ -38,9 +37,7 @@ class Booking extends Model
 
     protected function casts(): array
     {
-        return [
-            'booking_date' => 'date:Y-m-d',
-        ];
+        return ['booking_date' => 'date:Y-m-d'];
     }
 
     public function user(): BelongsTo
@@ -56,5 +53,18 @@ class Booking extends Model
     public function canMoveTo(string $status): bool
     {
         return (self::NEXT_STATUS[$this->status] ?? null) === $status;
+    }
+
+    public function canBeCancelledByCustomer(): bool
+    {
+        if (! in_array($this->status, [self::STATUS_PENDING, self::STATUS_APPROVED], true)) {
+            return false;
+        }
+
+        $appointment = $this->booking_date->copy()->setTimeFromTimeString(
+            date('H:i:s', strtotime($this->booking_time))
+        );
+
+        return now()->diffInHours($appointment, false) >= 24;
     }
 }
