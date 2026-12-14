@@ -23,6 +23,7 @@
         <nav class="hidden lg:flex items-center gap-1" id="desktop-nav">
             <a href="{{ route('home') }}" class="px-3 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Home</a>
             <a href="{{ route('home') }}#providers" class="px-3 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Services</a>
+            <a href="{{ route('providers.index') }}" class="px-3 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Providers</a>
             @auth<a href="{{ route('bookings.view') }}" class="px-3 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">My Bookings</a><a href="{{ route('provider-application.create') }}" class="px-3 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Become a Provider</a>@endauth
             @auth @if(auth()->user()->isAdmin())<a href="{{ route('admin.dashboard') }}" class="px-3 py-2 rounded-xl text-sm font-bold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/50">Admin Panel</a>@endif @endauth
         </nav>
