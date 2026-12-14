@@ -61,7 +61,9 @@ class ProviderDashboardController extends Controller
 
         abort_unless($booking->canMoveTo($validated['status']), 422);
 
-        $booking->update(['status' => $validated['status']]);
+        // Status changes are server-controlled, so persist this guarded field explicitly.
+        $booking->forceFill(['status' => $validated['status']])->save();
+
         $booking->load('service');
         $booking->user->notify(new HomelyNotification(
             'Booking status updated',
