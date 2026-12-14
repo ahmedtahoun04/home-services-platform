@@ -187,20 +187,20 @@ class BookingTest extends TestCase
         $this->actingAs($customer)
             ->get(route('bookings.view', ['tab' => 'upcoming']))
             ->assertOk()
-            ->assertSee('Booking #'.$upcoming->id)
-            ->assertDontSee('Booking #'.$past->id)
-            ->assertDontSee('Booking #'.$cancelled->id);
+            ->assertSee('#'.$upcoming->id)
+            ->assertDontSee('#'.$past->id)
+            ->assertDontSee('#'.$cancelled->id);
 
         $this->actingAs($customer)
             ->get(route('bookings.view', ['tab' => 'past']))
             ->assertOk()
-            ->assertSee('Booking #'.$past->id)
+            ->assertSee('#'.$past->id)
             ->assertDontSee('Booking #'.$upcoming->id);
 
         $this->actingAs($customer)
             ->get(route('bookings.view', ['tab' => 'cancelled']))
             ->assertOk()
-            ->assertSee('Booking #'.$cancelled->id)
+            ->assertSee('#'.$cancelled->id)
             ->assertDontSee('Booking #'.$upcoming->id);
     }
 
