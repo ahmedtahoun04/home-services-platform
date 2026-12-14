@@ -26,7 +26,7 @@
         <div class="lg:col-span-7 space-y-6">
             <article class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-soft overflow-hidden">
                 <div class="h-56 sm:h-64 relative bg-gradient-to-br from-teal-800 to-slate-900">
-                    <img src="https://images.unsplash.com/{{ $servicePhoto }}?auto=format&fit=crop&w=1400&q=85" alt="{{ $service->name }}" loading="eager" class="w-full h-full object-cover">
+                    <img src="{{ $service->image_path ? asset('storage/'.$service->image_path) : 'https://images.unsplash.com/'.$servicePhoto.'?auto=format&fit=crop&w=1400&q=85' }}" alt="{{ $service->name }}" loading="eager" class="w-full h-full object-cover">
                     <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/10 to-transparent"></div>
                     <div class="absolute bottom-5 left-5 right-5 text-white">
                         <div class="flex items-center gap-2 mb-2"><span class="px-2.5 py-1 rounded-full bg-white/15 backdrop-blur text-xs font-bold">{{ $service->category }}</span><span class="flex items-center gap-1 text-xs font-bold"><i data-lucide="badge-check" class="w-4 h-4 text-teal-300"></i> Verified professional</span></div>
