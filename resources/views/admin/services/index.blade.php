@@ -68,7 +68,9 @@ document.addEventListener('DOMContentLoaded', function () {
             return '<article class="p-4 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">' +
                 '<div class="min-w-0"><div class="font-bold text-slate-800">' + esc(service.name) + '</div><div class="text-xs text-slate-500 mt-1">' + esc(service.category) + ' · $' + Number(service.price).toFixed(2) + '</div><p class="text-xs text-slate-500 mt-1">' + esc(service.description || '') + '</p></div>' +
                 '<div class="flex items-center gap-3 shrink-0"><span class="text-xs font-bold ' + (service.is_active ? 'text-emerald-700' : 'text-slate-500') + '">' + (service.is_active ? 'Active' : 'Inactive') + '</span>' +
-                '<button type="button" data-id="' + service.id + '" class="edit-service rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold hover:border-tealPrimary">Edit</button>' + '<button type="button" data-id="' + service.id + '" data-active="' + (service.is_active ? '1' : '0') + '" class="toggle-service rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold hover:border-tealPrimary">' + (service.is_active ? 'Deactivate' : 'Activate') + '</button></div></article>';
+                '<button type="button" data-id="' + service.id + '" class="edit-service rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold hover:border-tealPrimary">Edit</button>' +
+                '<button type="button" data-id="' + service.id + '" data-active="' + (service.is_active ? '1' : '0') + '" class="toggle-service rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold hover:border-tealPrimary">' + (service.is_active ? 'Deactivate' : 'Activate') + '</button>' +
+                '<button type="button" data-id="' + service.id + '" data-name="' + esc(service.name) + '" class="delete-service rounded-lg border border-rose-200 text-rose-700 px-3 py-2 text-xs font-bold hover:bg-rose-50">Delete</button></div></article>';
         }).join('');
     }
     form.addEventListener('submit', async function (event) {
@@ -99,6 +101,21 @@ document.addEventListener('DOMContentLoaded', function () {
             editForm.elements.price.value = service.price ?? '';
             editModal.classList.remove('hidden');
             editModal.classList.add('flex');
+            return;
+        }
+        const deleteButton = event.target.closest('.delete-service');
+        if (deleteButton) {
+            const confirmed = window.confirm('Delete "' + deleteButton.dataset.name + '"? Services with existing bookings cannot be deleted; deactivate them instead.');
+            if (!confirmed) return;
+            deleteButton.disabled = true;
+            const result = await window.adminApi(endpoint + '/' + deleteButton.dataset.id, { method: 'DELETE' });
+            if (!result.ok) {
+                showError((result.data && result.data.message) || (result.status === 409 ? 'This service has bookings. Deactivate it instead.' : 'Could not delete service.'));
+                deleteButton.disabled = false;
+                return;
+            }
+            window.adminToast('Service deleted successfully.', 'success');
+            loadServices();
             return;
         }
         const button = event.target.closest('.toggle-service');
