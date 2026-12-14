@@ -101,6 +101,13 @@ class BookingController extends Controller
         $booking->save();
         $booking->load(['user', 'service']);
 
+        $booking->user->notify(new HomelyNotification(
+            'Booking status updated',
+            'Your '.$booking->service->name.' booking is now '.$booking->status.'.',
+            route('bookings.view'),
+            'booking'
+        ));
+
         return (new BookingResource($booking))
             ->additional(['message' => 'Booking status updated successfully.'])
             ->response();
