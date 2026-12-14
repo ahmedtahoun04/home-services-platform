@@ -46,6 +46,7 @@
                class="block px-3 py-2 rounded-lg {{ request()->routeIs('admin.pages.services') ? $navActive : $navIdle }}">Services</a>
             <a href="{{ route('admin.pages.bookings') }}"
                class="block px-3 py-2 rounded-lg {{ request()->routeIs('admin.pages.bookings') ? $navActive : $navIdle }}">Bookings</a>
+            <a href="{{ route('admin.providers.index') }}" class="block px-3 py-2 rounded-lg {{ request()->routeIs('admin.providers.*') ? $navActive : $navIdle }}">Provider applications</a>
         </nav>
 
         <div class="px-3 py-4 border-t border-slate-700 text-sm">
