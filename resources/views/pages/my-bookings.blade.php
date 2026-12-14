@@ -20,11 +20,14 @@
         <div class="mb-5 rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900 px-4 py-3 text-sm text-rose-800 dark:text-rose-200" role="alert">{{ session('error') }}</div>
     @endif
 
-    <div class="inline-flex bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-1 shadow-card mb-5">
-        <button type="button" data-booking-tab="upcoming" class="booking-tab px-3.5 py-1.5 rounded-lg text-xs font-bold transition">Upcoming</button>
-        <button type="button" data-booking-tab="past" class="booking-tab px-3.5 py-1.5 rounded-lg text-xs font-bold transition">Past</button>
-        <button type="button" data-booking-tab="cancelled" class="booking-tab px-3.5 py-1.5 rounded-lg text-xs font-bold transition">Cancelled</button>
-    </div>
+    <nav aria-label="Filter bookings" class="inline-flex flex-wrap bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-1 shadow-card mb-5">
+        @foreach(['upcoming' => 'Upcoming', 'past' => 'Past', 'cancelled' => 'Cancelled'] as $key => $label)
+            <a href="{{ route('bookings.view', ['tab' => $key]) }}"
+               @class(['px-3.5 py-1.5 rounded-lg text-xs font-bold transition', 'bg-slate-900 dark:bg-homely-teal text-white' => $tab === $key, 'text-slate-500 hover:text-slate-900 dark:hover:text-white' => $tab !== $key])>
+                {{ $label }}
+            </a>
+        @endforeach
+    </nav>
 
     <div id="bookings-info-banner" class="mb-5 rounded-2xl bg-homely-coralSoft dark:bg-orange-950/30 border border-orange-200/70 dark:border-orange-900/50 px-4 py-3.5 flex items-center gap-3 text-sm text-slate-700 dark:text-slate-200">
         <i data-lucide="calendar-clock" class="w-5 h-5 text-homely-coral shrink-0"></i>
@@ -76,23 +79,15 @@
         <div class="bg-white dark:bg-slate-900 rounded-3xl border border-dashed border-slate-300 dark:border-slate-700 p-10 text-center text-sm text-slate-500">No bookings yet. Your appointments will appear here.</div>
     @endforelse
     </div>
-    <div id="empty-filter-state" class="hidden bg-white dark:bg-slate-900 rounded-3xl border border-dashed border-slate-300 dark:border-slate-700 p-10 text-center text-sm text-slate-500">No bookings in this category.</div>
+    @if($bookings->isEmpty())
+        <div class="bg-white dark:bg-slate-900 rounded-3xl border border-dashed border-slate-300 dark:border-slate-700 p-10 text-center text-sm text-slate-500">
+            @if($tab === 'upcoming') No upcoming bookings yet.
+            @elseif($tab === 'past') No completed bookings yet.
+            @else No cancelled bookings.
+            @endif
+        </div>
+    @endif
     @if($bookings->hasPages())<div class="mt-6">{{ $bookings->links() }}</div>@endif
 </section>
-@push('scripts')
-<script>
-document.addEventListener('DOMContentLoaded',function(){
- const buttons=document.querySelectorAll('[data-booking-tab]'),cards=[...document.querySelectorAll('[data-booking-card]')],empty=document.getElementById('empty-filter-state'),banner=document.getElementById('bookings-info-banner');
- function show(tab){
-  let visible=0;
-  cards.forEach(card=>{const match=card.dataset.statusTab===tab;card.classList.toggle('hidden',!match);if(match)visible++;});
-  empty.classList.toggle('hidden',visible!==0);
-  banner.classList.toggle('hidden',tab!=='upcoming');
-  buttons.forEach(btn=>{const active=btn.dataset.bookingTab===tab;btn.className='booking-tab px-3.5 py-1.5 rounded-lg text-xs font-bold transition '+(active?'bg-slate-900 dark:bg-homely-teal text-white':'text-slate-500 hover:text-slate-900 dark:hover:text-white');});
- }
- buttons.forEach(btn=>btn.addEventListener('click',()=>show(btn.dataset.bookingTab)));
- show('upcoming');
-});
-</script>
-@endpush
+
 @endsection
