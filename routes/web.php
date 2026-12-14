@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\ProviderApplicationController as AdminProviderApp
 use App\Http\Controllers\Api\BookingController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\MessageController;
 use App\Http\Controllers\ProviderApplicationController;
 use App\Http\Controllers\ProviderController;
 use App\Models\Service;
@@ -26,6 +27,9 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/my-bookings', [HomeController::class, 'myBookings'])->name('bookings.view');
+    Route::get('/messages', [MessageController::class, 'index'])->name('messages.index');
+    Route::get('/messages/{booking}', [MessageController::class, 'show'])->name('messages.show');
+    Route::post('/messages/{booking}', [MessageController::class, 'store'])->name('messages.store');
     Route::get('/become-provider', [ProviderApplicationController::class, 'create'])->name('provider-application.create');
     Route::post('/become-provider', [ProviderApplicationController::class, 'store'])->name('provider-application.store');
     Route::patch('/my-bookings/{booking}/cancel', [HomeController::class, 'cancelBooking'])->name('bookings.cancel');
