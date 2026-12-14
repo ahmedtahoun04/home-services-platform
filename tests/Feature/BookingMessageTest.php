@@ -105,6 +105,33 @@ class BookingMessageTest extends TestCase
     }
 
 
+
+    public function test_new_booking_message_notifies_the_other_conversation_participant(): void
+    {
+        $customer = User::factory()->create();
+        $providerUser = User::factory()->create();
+        $service = Service::factory()->create();
+        $booking = Booking::factory()->create([
+            'user_id' => $customer->id,
+            'service_id' => $service->id,
+        ]);
+        $this->providerFor($providerUser, $service);
+
+        $this->actingAs($customer)
+            ->post(route('messages.store', $booking), ['body' => 'Could you confirm the appointment?'])
+            ->assertRedirect(route('messages.show', $booking).'#latest-message');
+
+        $this->assertDatabaseHas('notifications', [
+            'notifiable_id' => $providerUser->id,
+            'notifiable_type' => User::class,
+            'type' => \\App\\Notifications\\HomelyNotification::class,
+        ]);
+
+        $notification = $providerUser->notifications()->firstOrFail();
+        $this->assertSame('New booking message', $notification->data['title']);
+        $this->assertSame(route('messages.show', $booking), $notification->data['url']);
+    }
+
     public function test_whitespace_only_booking_messages_are_rejected(): void
     {
         $customer = User::factory()->create();
