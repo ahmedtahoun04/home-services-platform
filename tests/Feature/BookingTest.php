@@ -320,6 +320,38 @@ class BookingTest extends TestCase
         $this->assertDatabaseHas('bookings', ['id' => $booking->id, 'status' => 'Pending']);
     }
 
+    // ---------- Admin: management pages ----------
+
+    public function test_admin_can_open_dashboard_and_management_pages(): void
+    {
+        $admin = $this->makeUser(User::ROLE_ADMIN);
+
+        $this->actingAs($admin)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('Pending bookings')
+            ->assertSee('Manage services');
+
+        $this->actingAs($admin)
+            ->get(route('admin.pages.services'))
+            ->assertOk()
+            ->assertSee('Service Management');
+
+        $this->actingAs($admin)
+            ->get(route('admin.pages.bookings'))
+            ->assertOk()
+            ->assertSee('Booking Management');
+    }
+
+    public function test_customer_cannot_open_admin_management_pages(): void
+    {
+        $customer = $this->makeUser();
+
+        $this->actingAs($customer)->get(route('admin.dashboard'))->assertForbidden();
+        $this->actingAs($customer)->get(route('admin.pages.services'))->assertForbidden();
+        $this->actingAs($customer)->get(route('admin.pages.bookings'))->assertForbidden();
+    }
+
     // ---------- Data safety ----------
 
     public function test_service_with_bookings_cannot_be_deleted(): void
