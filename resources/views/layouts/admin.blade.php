@@ -96,7 +96,9 @@
         }, options.headers || {});
 
         let body = options.body;
-        if (body && typeof body !== 'string') {
+        if (body instanceof FormData) {
+            // The browser sets the multipart boundary for file uploads.
+        } else if (body && typeof body !== 'string') {
             headers['Content-Type'] = 'application/json';
             body = JSON.stringify(body);
         }
