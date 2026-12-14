@@ -161,6 +161,49 @@ class BookingTest extends TestCase
         $this->getJson('/bookings')->assertUnauthorized();
     }
 
+
+    public function test_customer_booking_tabs_filter_all_records_and_keep_pagination_query(): void
+    {
+        $customer = $this->makeUser();
+        $other = $this->makeUser();
+
+        $upcoming = Booking::factory()->create([
+            'user_id' => $customer->id,
+            'status' => Booking::STATUS_PENDING,
+        ]);
+        $past = Booking::factory()->create([
+            'user_id' => $customer->id,
+            'status' => Booking::STATUS_COMPLETED,
+        ]);
+        $cancelled = Booking::factory()->create([
+            'user_id' => $customer->id,
+            'status' => Booking::STATUS_CANCELLED,
+        ]);
+        Booking::factory()->create([
+            'user_id' => $other->id,
+            'status' => Booking::STATUS_PENDING,
+        ]);
+
+        $this->actingAs($customer)
+            ->get(route('bookings.view', ['tab' => 'upcoming']))
+            ->assertOk()
+            ->assertSee('Booking #'.$upcoming->id)
+            ->assertDontSee('Booking #'.$past->id)
+            ->assertDontSee('Booking #'.$cancelled->id);
+
+        $this->actingAs($customer)
+            ->get(route('bookings.view', ['tab' => 'past']))
+            ->assertOk()
+            ->assertSee('Booking #'.$past->id)
+            ->assertDontSee('Booking #'.$upcoming->id);
+
+        $this->actingAs($customer)
+            ->get(route('bookings.view', ['tab' => 'cancelled']))
+            ->assertOk()
+            ->assertSee('Booking #'.$cancelled->id)
+            ->assertDontSee('Booking #'.$upcoming->id);
+    }
+
     // ---------- Customer: cancellation ----------
 
     public function test_customer_can_cancel_their_own_booking_more_than_24_hours_ahead(): void
