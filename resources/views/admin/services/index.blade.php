@@ -16,6 +16,7 @@
             <label class="block text-xs font-semibold text-slate-600">Category<input name="category" required maxlength="100" placeholder="Plumbing, Electrical, Cleaning…" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></label>
             <label class="block text-xs font-semibold text-slate-600">Description<textarea name="description" maxlength="2000" rows="3" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></textarea></label>
             <label class="block text-xs font-semibold text-slate-600">Price (USD)<input name="price" required type="number" min="0" step="0.01" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></label>
+            <label class="block text-xs font-semibold text-slate-600">Service photo (JPG, PNG, WEBP · max 5MB)<input name="image" type="file" accept="image/jpeg,image/png,image/webp" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></label>
             <button class="w-full rounded-lg bg-tealPrimary px-4 py-2.5 text-sm font-bold text-white hover:bg-tealHover">Create service</button>
         </form>
     </section>
@@ -38,6 +39,7 @@
       <label class="block text-xs font-semibold text-slate-600">Category<input name="category" required maxlength="100" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></label>
       <label class="block text-xs font-semibold text-slate-600">Description<textarea name="description" maxlength="2000" rows="3" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></textarea></label>
       <label class="block text-xs font-semibold text-slate-600">Price (USD)<input name="price" required type="number" min="0" step="0.01" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></label>
+      <label class="block text-xs font-semibold text-slate-600">Replace photo (optional)<input name="image" type="file" accept="image/jpeg,image/png,image/webp" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></label>
       <div class="flex justify-end gap-2 pt-2"><button type="button" id="cancel-edit-service" class="rounded-lg border border-slate-300 px-4 py-2 text-sm">Cancel</button><button class="rounded-lg bg-tealPrimary px-4 py-2 text-sm font-bold text-white">Save changes</button></div>
     </form>
   </div>
@@ -66,7 +68,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!services.length) { list.innerHTML = '<p class="p-8 text-center text-sm text-slate-500">No services found.</p>'; return; }
         list.innerHTML = services.map(function (service) {
             return '<article class="p-4 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">' +
-                '<div class="min-w-0"><div class="font-bold text-slate-800">' + esc(service.name) + '</div><div class="text-xs text-slate-500 mt-1">' + esc(service.category) + ' · $' + Number(service.price).toFixed(2) + '</div><p class="text-xs text-slate-500 mt-1">' + esc(service.description || '') + '</p></div>' +
+                '<div class="min-w-0 flex items-center gap-3">' + (service.image_url ? '<img src="' + esc(service.image_url) + '" alt="" class="w-16 h-16 rounded-lg object-cover border border-slate-200">' : '<div class="w-16 h-16 rounded-lg bg-slate-100 flex items-center justify-center text-xs text-slate-400">No photo</div>') + '<div><div class="font-bold text-slate-800">' + esc(service.name) + '</div><div class="text-xs text-slate-500 mt-1">' + esc(service.category) + ' · $' + Number(service.price).toFixed(2) + '</div><p class="text-xs text-slate-500 mt-1">' + esc(service.description || '') + '</p></div>' +
                 '<div class="flex items-center gap-3 shrink-0"><span class="text-xs font-bold ' + (service.is_active ? 'text-emerald-700' : 'text-slate-500') + '">' + (service.is_active ? 'Active' : 'Inactive') + '</span>' +
                 '<button type="button" data-id="' + service.id + '" class="edit-service rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold hover:border-tealPrimary">Edit</button>' +
                 '<button type="button" data-id="' + service.id + '" data-active="' + (service.is_active ? '1' : '0') + '" class="toggle-service rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold hover:border-tealPrimary">' + (service.is_active ? 'Deactivate' : 'Activate') + '</button>' +
@@ -76,8 +78,7 @@ document.addEventListener('DOMContentLoaded', function () {
     form.addEventListener('submit', async function (event) {
         event.preventDefault();
         error.classList.add('hidden');
-        const values = Object.fromEntries(new FormData(form).entries());
-        values.price = Number(values.price);
+        const values = new FormData(form);
         const response = await window.adminApi(endpoint, { method: 'POST', body: values });
         if (!response.ok) {
             const errors = response.data && response.data.errors;
@@ -135,8 +136,9 @@ document.addEventListener('DOMContentLoaded', function () {
     editForm.addEventListener('submit', async function (event) {
         event.preventDefault();
         const id = editForm.elements.id.value;
-        const values = { name: editForm.elements.name.value.trim(), category: editForm.elements.category.value.trim(), description: editForm.elements.description.value.trim(), price: Number(editForm.elements.price.value) };
-        const response = await window.adminApi(endpoint + '/' + id, { method: 'PUT', body: values });
+        const values = new FormData(editForm);
+        values.append('_method', 'PUT');
+        const response = await window.adminApi(endpoint + '/' + id, { method: 'POST', body: values });
         if (!response.ok) {
             const errors = response.data && response.data.errors;
             showError(errors ? Object.values(errors).flat().join(' ') : ((response.data && response.data.message) || 'Could not save service.'));
