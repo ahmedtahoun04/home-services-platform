@@ -124,7 +124,7 @@ class BookingMessageTest extends TestCase
         $this->assertDatabaseHas('notifications', [
             'notifiable_id' => $providerUser->id,
             'notifiable_type' => User::class,
-            'type' => \\App\\Notifications\\HomelyNotification::class,
+            'type' => \App\Notifications\HomelyNotification::class,
         ]);
 
         $notification = $providerUser->notifications()->firstOrFail();
