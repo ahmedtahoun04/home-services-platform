@@ -123,15 +123,21 @@ class BookingTest extends TestCase
     public function test_cannot_book_a_time_that_has_already_passed_today(): void
     {
         $service = Service::factory()->create();
-        $pastSlot = now('Europe/Istanbul')->subHours(2)->format('h:i A');
 
-        $this->actingAs($this->makeUser())
-            ->postJson('/bookings', $this->payload($service, [
-                'booking_date' => now('Europe/Istanbul')->toDateString(),
-                'booking_time' => $pastSlot,
-            ]))
-            ->assertUnprocessable()
-            ->assertJsonValidationErrors(['booking_date']);
+        // Freeze time at 10:00 AM so 09:00 AM is a valid slot that has already passed.
+        \\Illuminate\\Support\\Carbon::setTestNow(now('Europe/Istanbul')->setTime(10, 0));
+
+        try {
+            $this->actingAs($this->makeUser())
+                ->postJson('/bookings', $this->payload($service, [
+                    'booking_date' => now('Europe/Istanbul')->toDateString(),
+                    'booking_time' => '09:00 AM',
+                ]))
+                ->assertUnprocessable()
+                ->assertJsonValidationErrors(['booking_date']);
+        } finally {
+            \\Illuminate\\Support\\Carbon::setTestNow();
+        }
     }
 
     // ---------- Customer: my bookings ----------
