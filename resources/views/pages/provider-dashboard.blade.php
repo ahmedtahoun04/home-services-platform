@@ -40,7 +40,12 @@
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <span class="rounded-full px-3 py-1 text-xs font-bold {{ $booking->status === \App\Models\Booking::STATUS_COMPLETED ? 'bg-slate-100 text-slate-700' : ($booking->status === \App\Models\Booking::STATUS_APPROVED ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700') }}">{{ $booking->status }}</span>
-                        <a href="{{ route('messages.show', $booking) }}" class="rounded-xl border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-bold hover:border-homely-teal">Message customer</a>
+                        <a href="{{ route('messages.show', $booking) }}" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-bold hover:border-homely-teal">
+                            Message customer
+                            @if($booking->unread_messages_count > 0)
+                                <span class="inline-flex min-w-5 h-5 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] text-white">{{ $booking->unread_messages_count > 99 ? '99+' : $booking->unread_messages_count }}</span>
+                            @endif
+                        </a>
                         @if($booking->canMoveTo(\App\Models\Booking::STATUS_APPROVED))
                             <form method="POST" action="{{ route('provider.bookings.status', $booking) }}">@csrf @method('PATCH')<input type="hidden" name="status" value="{{ \App\Models\Booking::STATUS_APPROVED }}"><button class="rounded-xl bg-homely-teal px-3 py-2 text-xs font-bold text-white">Approve</button></form>
                         @elseif($booking->canMoveTo(\App\Models\Booking::STATUS_COMPLETED))
