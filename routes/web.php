@@ -30,7 +30,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/messages', [MessageController::class, 'index'])->name('messages.index');
     Route::get('/messages/{booking}', [MessageController::class, 'show'])->name('messages.show');
     Route::post('/messages/{booking}', [MessageController::class, 'store'])->name('messages.store');
-    Route::get('/become-provider', [ProviderApplicationController::class, 'create'])->name('provider-application.create');
+    Route::get('/provider/dashboard', [ProviderDashboardController::class, 'index'])->name('provider.dashboard');\n    Route::patch('/provider/bookings/{booking}/status', [ProviderDashboardController::class, 'updateBookingStatus'])->name('provider.bookings.status');\n    Route::get('/become-provider', [ProviderApplicationController::class, 'create'])->name('provider-application.create');
     Route::post('/become-provider', [ProviderApplicationController::class, 'store'])->name('provider-application.store');
     Route::patch('/my-bookings/{booking}/cancel', [HomeController::class, 'cancelBooking'])->name('bookings.cancel');
     Route::get('/bookings', [BookingController::class, 'myBookings'])->name('bookings.index');
