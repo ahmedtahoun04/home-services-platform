@@ -44,6 +44,33 @@ class NotificationTest extends TestCase
         $this->assertNull($otherUser->notifications()->firstOrFail()->read_at);
     }
 
+    public function test_user_cannot_mark_another_users_notification_as_read(): void
+    {
+        $owner = User::factory()->create();
+        $visitor = User::factory()->create();
+        $owner->notify(new HomelyNotification('Private update', 'Private.', route('bookings.view')));
+        $notification = $owner->notifications()->firstOrFail();
+
+        $this->actingAs($visitor)
+            ->post(route('notifications.read', $notification->id))
+            ->assertNotFound();
+
+        $this->assertNull($notification->fresh()->read_at);
+    }
+
+    public function test_external_notification_destination_falls_back_to_notifications_page(): void
+    {
+        $user = User::factory()->create();
+        $user->notify(new HomelyNotification('Suspicious update', 'Do not leave this site.', 'https://evil.example/phishing'));
+        $notification = $user->notifications()->firstOrFail();
+
+        $this->actingAs($user)
+            ->post(route('notifications.read', $notification->id))
+            ->assertRedirect(route('notifications.index'));
+
+        $this->assertNotNull($notification->fresh()->read_at);
+    }
+
     public function test_user_can_mark_all_their_notifications_as_read_without_affecting_others(): void
     {
         $user = User::factory()->create();
