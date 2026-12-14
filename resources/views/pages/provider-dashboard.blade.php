@@ -17,10 +17,11 @@
         <div class="mb-5 rounded-xl bg-emerald-50 text-emerald-800 px-4 py-3 text-sm">{{ session('success') }}</div>
     @endif
 
-    <div class="grid sm:grid-cols-3 gap-4 mb-8">
+    <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-8">
         <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5"><p class="text-sm text-slate-500">Pending bookings</p><p class="text-3xl font-extrabold mt-2">{{ $counts['pending'] }}</p></div>
         <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5"><p class="text-sm text-slate-500">Approved bookings</p><p class="text-3xl font-extrabold mt-2">{{ $counts['approved'] }}</p></div>
         <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5"><p class="text-sm text-slate-500">Completed bookings</p><p class="text-3xl font-extrabold mt-2">{{ $counts['completed'] }}</p></div>
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5"><p class="text-sm text-slate-500">Cancelled bookings</p><p class="text-3xl font-extrabold mt-2">{{ $counts['cancelled'] }}</p></div>
     </div>
 
     <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
@@ -28,7 +29,7 @@
             <h2 class="font-bold text-lg">Bookings for your services</h2>
             <p class="text-sm text-slate-500 mt-1">You can only view and update bookings linked to services assigned to your provider profile.</p>
             <nav class="flex flex-wrap gap-2 mt-4" aria-label="Filter bookings by status">
-                @php($filters = ['All' => null, 'Pending' => \App\Models\Booking::STATUS_PENDING, 'Approved' => \App\Models\Booking::STATUS_APPROVED, 'Completed' => \App\Models\Booking::STATUS_COMPLETED])
+                @php($filters = ['All' => null, 'Pending' => \App\Models\Booking::STATUS_PENDING, 'Approved' => \App\Models\Booking::STATUS_APPROVED, 'Completed' => \App\Models\Booking::STATUS_COMPLETED, 'Cancelled' => \App\Models\Booking::STATUS_CANCELLED])
                 @foreach($filters as $label => $value)
                     <a href="{{ route('provider.dashboard', $value ? ['status' => $value] : []) }}"
                        @class(['rounded-full px-3 py-1.5 text-xs font-bold border transition', 'bg-homely-teal text-white border-homely-teal' => $statusFilter === $value, 'border-slate-200 dark:border-slate-700 hover:border-homely-teal' => $statusFilter !== $value])>
