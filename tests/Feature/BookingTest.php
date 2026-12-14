@@ -335,7 +335,7 @@ class BookingTest extends TestCase
         $this->actingAs($admin)
             ->get(route('admin.pages.services'))
             ->assertOk()
-            ->assertSee('Service Management');
+            ->assertSee('Manage Services');
 
         $this->actingAs($admin)
             ->get(route('admin.pages.bookings'))
