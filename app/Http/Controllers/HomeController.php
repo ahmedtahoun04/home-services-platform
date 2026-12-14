@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Booking;
 use App\Models\Service;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -40,5 +41,19 @@ class HomeController extends Controller
             ->paginate(10);
 
         return view('pages.my-bookings', compact('bookings'));
+    }
+
+    public function cancelBooking(Request $request, Booking $booking): RedirectResponse
+    {
+        abort_unless($booking->user_id === $request->user()->id, 404);
+
+        if (! $booking->canBeCancelledByCustomer()) {
+            return back()->with('error', 'This booking can only be cancelled at least 24 hours before the appointment.');
+        }
+
+        $booking->status = Booking::STATUS_CANCELLED;
+        $booking->save();
+
+        return redirect()->route('bookings.view')->with('success', 'Your booking has been cancelled successfully.');
     }
 }
