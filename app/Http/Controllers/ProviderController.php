@@ -24,10 +24,9 @@ class ProviderController extends Controller
         abort_unless($provider->status === ProviderApplication::STATUS_APPROVED, 404);
 
         $provider->load('user');
-        $services = Service::query()
+        $services = $provider->services()
             ->active()
-            ->where('category', $provider->service_category)
-            ->latest()
+            ->latest('services.created_at')
             ->get();
 
         return view('pages.providers.show', compact('provider', 'services'));
