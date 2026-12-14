@@ -75,6 +75,6 @@ class MessageController extends Controller
             'body' => trim($validated['body']),
         ]);
 
-        return redirect()->route('messages.show', $booking)->withFragment('latest-message');
+        return redirect()->to(route('messages.show', $booking).'#latest-message');
     }
 }
