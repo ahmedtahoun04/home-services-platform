@@ -57,6 +57,8 @@ class ProviderDirectoryTest extends TestCase
             'is_active' => true,
         ]);
 
+        $provider->services()->attach($service);
+
         $this->get(route('providers.show', $provider))
             ->assertOk()
             ->assertSee($provider->user->name)
