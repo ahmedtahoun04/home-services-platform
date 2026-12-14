@@ -64,4 +64,50 @@ class ProviderDirectoryTest extends TestCase
             ->assertSee($provider->user->name)
             ->assertSee($service->name);
     }
+
+    public function test_admin_can_assign_active_category_services_to_an_approved_provider(): void
+    {
+        $provider = $this->providerApplication();
+        $service = Service::create([
+            'name' => 'Tap Installation',
+            'category' => 'Plumbing',
+            'description' => 'Install and replace taps.',
+            'price' => 55,
+            'rating' => 4.5,
+            'is_active' => true,
+        ]);
+
+        $admin = User::factory()->create();
+        $admin->forceFill(['role' => User::ROLE_ADMIN])->save();
+
+        $this->actingAs($admin)
+            ->put(route('admin.providers.services', $provider), ['service_ids' => [$service->id]])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('provider_application_service', [
+            'provider_application_id' => $provider->id,
+            'service_id' => $service->id,
+        ]);
+    }
+
+    public function test_customer_cannot_assign_provider_services(): void
+    {
+        $provider = $this->providerApplication();
+        $service = Service::create([
+            'name' => 'Tap Installation',
+            'category' => 'Plumbing',
+            'description' => 'Install and replace taps.',
+            'price' => 55,
+            'rating' => 4.5,
+            'is_active' => true,
+        ]);
+
+        $customer = User::factory()->create();
+        $customer->forceFill(['role' => User::ROLE_CUSTOMER])->save();
+
+        $this->actingAs($customer)
+            ->put(route('admin.providers.services', $provider), ['service_ids' => [$service->id]])
+            ->assertForbidden();
+    }
+
 }
