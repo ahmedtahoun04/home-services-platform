@@ -30,7 +30,7 @@ class BookingRequest extends FormRequest
             }],
             'booking_time' => ['required', 'string', Rule::in(['09:00 AM', '10:30 AM', '12:00 PM', '01:30 PM', '03:00 PM', '04:30 PM'])],
             'district' => ['required', 'string', Rule::in(["Adalar","Arnavutköy","Ataşehir","Avcılar","Bağcılar","Bahçelievler","Bakırköy","Başakşehir","Bayrampaşa","Beşiktaş","Beykoz","Beylikdüzü","Beyoğlu","Büyükçekmece","Çatalca","Çekmeköy","Esenler","Esenyurt","Eyüpsultan","Fatih","Gaziosmanpaşa","Güngören","Kadıköy","Kağıthane","Kartal","Küçükçekmece","Maltepe","Pendik","Sancaktepe","Sarıyer","Silivri","Şile","Şişli","Sultanbeyli","Sultangazi","Tuzla","Ümraniye","Üsküdar","Zeytinburnu"])],
-            'address'      => ['nullable', 'string', 'max:255'],
+            'address'      => ['required', 'string', 'max:220'],
             'notes'        => ['nullable', 'string', 'max:1000'],
         ];
     }
