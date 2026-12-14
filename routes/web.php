@@ -28,7 +28,7 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/my-bookings', [HomeController::class, 'myBookings'])->name('bookings.view');
-    Route::get('/messages', [MessageController::class, 'index'])->name('messages.index');
+    Route::get('/messages', [MessageController::class, 'index'])->name('messages.index');\n    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');\n    Route::post('/notifications/{notification}/read', [NotificationController::class, 'read'])->name('notifications.read');\n    Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
     Route::get('/messages/{booking}', [MessageController::class, 'show'])->name('messages.show');
     Route::post('/messages/{booking}', [MessageController::class, 'store'])->name('messages.store');
     Route::get('/provider/dashboard', [ProviderDashboardController::class, 'index'])->name('provider.dashboard');
