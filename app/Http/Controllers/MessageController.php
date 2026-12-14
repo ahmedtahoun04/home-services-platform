@@ -76,7 +76,7 @@ class MessageController extends Controller
         abort_unless($this->canAccess($booking, (int) $request->user()->id), 404);
 
         $validated = $request->validate([
-            'body' => ['required', 'string', 'min:1', 'max:3000'],
+            'body' => ['required', 'string', 'max:3000', 'regex:/\\S/'],
         ]);
 
         BookingMessage::create([
