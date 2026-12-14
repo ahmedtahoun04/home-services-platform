@@ -14,6 +14,21 @@
         ['name'=>'Painting & Handyman','icon'=>'paintbrush','photo'=>'photo-1562259949-e8e7689d7828'],
     ];
     $activeServices = $services;
+    // Match each seeded service to a photo that represents its actual job.
+    $servicePhotos = [
+        'Home Plumbing Repair' => 'photo-1585704032915-c3400ca199e7',
+        'Electrical Repairs' => 'photo-1621905251189-08b45d6a269e',
+        'Home Cleaning' => 'photo-1581578731548-c64695cc6952',
+        'AC & Heating Service' => 'photo-1581094288338-2314dddb7ece',
+        'Drain & Pipe Cleaning' => 'photo-1607472586893-edb57bdc0e39',
+        'Deep Home Cleaning' => 'photo-1527515637462-cff94eecc1ac',
+    ];
+    $categoryPhotos = [
+        'Plumbing' => 'photo-1585704032915-c3400ca199e7',
+        'Electrical' => 'photo-1621905251189-08b45d6a269e',
+        'Cleaning' => 'photo-1581578731548-c64695cc6952',
+        'HVAC' => 'photo-1581094288338-2314dddb7ece',
+    ];
 @endphp
 
 <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fade-in">
@@ -73,7 +88,7 @@
         @forelse($activeServices as $service)
             <a href="{{ route('service.details', ['id' => $service->id]) }}" class="group cursor-pointer bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-card hover:shadow-soft hover:border-homely-teal overflow-hidden flex flex-col justify-between transition">
                 <div class="relative h-44 bg-slate-200 dark:bg-slate-800 overflow-hidden">
-                    <img src="https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=800&q=80" alt="{{ $service->name }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                    <img src="https://images.unsplash.com/{{ $servicePhotos[$service->name] ?? $categoryPhotos[$service->category] ?? "photo-1581578731548-c64695cc6952" }}?auto=format&fit=crop&w=800&q=85" alt="{{ $service->name }}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
                     <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-slate-900/75 backdrop-blur text-white text-[11px] font-bold flex items-center gap-1"><i data-lucide="badge-check" class="w-3.5 h-3.5 text-teal-400"></i> Verified</span>
                     <span class="absolute bottom-3 left-3 px-2.5 py-1 rounded-full bg-white/95 dark:bg-slate-900/90 text-homely-teal text-[11px] font-bold flex items-center gap-1 shadow-xs"><i data-lucide="zap" class="w-3 h-3"></i> Available in Istanbul</span>
                 </div>
