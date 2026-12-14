@@ -125,7 +125,7 @@ class BookingTest extends TestCase
         $service = Service::factory()->create();
 
         // Freeze time at 10:00 AM so 09:00 AM is a valid slot that has already passed.
-        \\Illuminate\\Support\\Carbon::setTestNow(now('Europe/Istanbul')->setTime(10, 0));
+        \Illuminate\Support\Carbon::setTestNow(now('Europe/Istanbul')->setTime(10, 0));
 
         try {
             $this->actingAs($this->makeUser())
@@ -136,7 +136,7 @@ class BookingTest extends TestCase
                 ->assertUnprocessable()
                 ->assertJsonValidationErrors(['booking_date']);
         } finally {
-            \\Illuminate\\Support\\Carbon::setTestNow();
+            \Illuminate\Support\Carbon::setTestNow();
         }
     }
 
