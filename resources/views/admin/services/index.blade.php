@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-6">
-    <div><h1 class="text-2xl font-bold text-slate-900 mb-1">Service Management</h1><p class="text-sm text-slate-500">Add services, update their visibility, and maintain the customer catalog.</p></div>
+    <div><h1 class="text-2xl font-bold text-slate-900 mb-1">Manage Services</h1><p class="text-sm text-slate-500">Add services, update their visibility, and maintain the customer catalog.</p></div>
     <a href="{{ route('admin.dashboard') }}" class="text-sm font-semibold text-tealPrimary hover:underline">← Dashboard</a>
 </div>
 
