@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Booking;
 use App\Models\BookingMessage;
 use App\Models\ProviderApplication;
+use App\Models\User;
+use App\Notifications\HomelyNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -88,7 +90,7 @@ class MessageController extends Controller
             : collect([$booking->user_id]);
 
         foreach ($recipientIds->unique() as $recipientId) {
-            $recipient = \\App\\Models\\User::find($recipientId);
+            $recipient = User::find($recipientId);
             if ($recipient) {
                 $recipient->notify(new HomelyNotification(
                     'New booking message',
