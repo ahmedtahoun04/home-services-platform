@@ -32,6 +32,7 @@ class ProviderDashboardController extends Controller
             'pending' => (clone $bookingQuery)->where('status', Booking::STATUS_PENDING)->count(),
             'approved' => (clone $bookingQuery)->where('status', Booking::STATUS_APPROVED)->count(),
             'completed' => (clone $bookingQuery)->where('status', Booking::STATUS_COMPLETED)->count(),
+            'cancelled' => (clone $bookingQuery)->where('status', Booking::STATUS_CANCELLED)->count(),
         ];
 
         $statusFilter = $request->query('status');
