@@ -165,7 +165,7 @@ class BookingTest extends TestCase
 
     public function test_customer_can_cancel_their_own_booking_more_than_24_hours_ahead(): void
     {
-        \\Illuminate\\Support\\Carbon::setTestNow(\\Illuminate\\Support\\Carbon::parse('2026-12-15 08:00:00', 'Europe/Istanbul'));
+        \Illuminate\Support\Carbon::setTestNow(\Illuminate\Support\Carbon::parse('2026-12-15 08:00:00', 'Europe/Istanbul'));
 
         try {
             $customer = $this->makeUser();
@@ -184,7 +184,7 @@ class BookingTest extends TestCase
 
             $this->assertDatabaseHas('bookings', ['id' => $booking->id, 'status' => Booking::STATUS_CANCELLED]);
         } finally {
-            \\Illuminate\\Support\\Carbon::setTestNow();
+            \Illuminate\Support\Carbon::setTestNow();
         }
     }
 
@@ -203,7 +203,7 @@ class BookingTest extends TestCase
 
     public function test_customer_cannot_cancel_booking_less_than_24_hours_ahead(): void
     {
-        \\Illuminate\\Support\\Carbon::setTestNow(\\Illuminate\\Support\\Carbon::parse('2026-12-15 10:00:00', 'Europe/Istanbul'));
+        \Illuminate\Support\Carbon::setTestNow(\Illuminate\Support\Carbon::parse('2026-12-15 10:00:00', 'Europe/Istanbul'));
 
         try {
             $customer = $this->makeUser();
@@ -222,7 +222,7 @@ class BookingTest extends TestCase
 
             $this->assertDatabaseHas('bookings', ['id' => $booking->id, 'status' => Booking::STATUS_PENDING]);
         } finally {
-            \\Illuminate\\Support\\Carbon::setTestNow();
+            \Illuminate\Support\Carbon::setTestNow();
         }
     }
 
