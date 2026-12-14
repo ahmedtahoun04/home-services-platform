@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Model;
 
 class Service extends Model
@@ -27,6 +28,11 @@ class Service extends Model
             'rating' => 'decimal:1',
             'is_active' => 'boolean',
         ];
+    }
+
+    public function providers(): BelongsToMany
+    {
+        return $this->belongsToMany(ProviderApplication::class)->withTimestamps();
     }
 
     /** Only services visible to customers. */
