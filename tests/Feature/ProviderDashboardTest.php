@@ -79,6 +79,35 @@ class ProviderDashboardTest extends TestCase
     }
 
 
+    public function test_provider_can_mark_approved_booking_completed_and_customer_is_notified(): void
+    {
+        $providerUser = User::factory()->create();
+        $customer = User::factory()->create();
+        $service = Service::factory()->create();
+        $this->approvedProviderWithService($providerUser, $service);
+        $booking = Booking::factory()->create([
+            'user_id' => $customer->id,
+            'service_id' => $service->id,
+            'status' => Booking::STATUS_APPROVED,
+        ]);
+
+        $this->actingAs($providerUser)
+            ->patch(route('provider.bookings.status', $booking), [
+                'status' => Booking::STATUS_COMPLETED,
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('bookings', [
+            'id' => $booking->id,
+            'status' => Booking::STATUS_COMPLETED,
+        ]);
+
+        $notification = $customer->notifications()->firstOrFail();
+        $this->assertSame('Booking status updated', $notification->data['title']);
+        $this->assertStringContainsString('is now Completed', $notification->data['message']);
+    }
+
     public function test_provider_can_filter_dashboard_bookings_by_status(): void
     {
         $providerUser = User::factory()->create();
