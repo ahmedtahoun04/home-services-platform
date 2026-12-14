@@ -34,16 +34,27 @@ class ProviderDashboardController extends Controller
             'completed' => (clone $bookingQuery)->where('status', Booking::STATUS_COMPLETED)->count(),
         ];
 
-        $bookings = $bookingQuery->with(['service', 'user'])
+        $statusFilter = $request->query('status');
+        if (! in_array($statusFilter, Booking::STATUSES, true)) {
+            $statusFilter = null;
+        }
+
+        $filteredBookings = clone $bookingQuery;
+        if ($statusFilter !== null) {
+            $filteredBookings->where('status', $statusFilter);
+        }
+
+        $bookings = $filteredBookings->with(['service', 'user'])
             ->withCount(['messages as unread_messages_count' => function ($messageQuery) use ($request) {
                 $messageQuery->whereNull('read_at')
                     ->where('sender_id', '!=', $request->user()->id);
             }])
             ->latest('booking_date')
             ->latest('booking_time')
-            ->paginate(15);
+            ->paginate(15)
+            ->withQueryString();
 
-        return view('pages.provider-dashboard', compact('application', 'bookings', 'counts'));
+        return view('pages.provider-dashboard', compact('application', 'bookings', 'counts', 'statusFilter'));
     }
 
     public function updateBookingStatus(Request $request, Booking $booking): RedirectResponse
