@@ -83,6 +83,22 @@ class MessageController extends Controller
             'body' => trim($validated['body']),
         ]);
 
+        $recipientIds = $booking->user_id === $request->user()->id
+            ? $booking->service->providers()->where('provider_applications.status', ProviderApplication::STATUS_APPROVED)->pluck('users.id')
+            : collect([$booking->user_id]);
+
+        foreach ($recipientIds->unique() as $recipientId) {
+            $recipient = \\App\\Models\\User::find($recipientId);
+            if ($recipient) {
+                $recipient->notify(new HomelyNotification(
+                    'New booking message',
+                    'You received a new message about '.$booking->service->name.'.',
+                    route('messages.show', $booking),
+                    'message'
+                ));
+            }
+        }
+
         return redirect()->to(route('messages.show', $booking).'#latest-message');
     }
 }
