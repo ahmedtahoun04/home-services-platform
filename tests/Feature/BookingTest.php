@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\Booking;
 use App\Models\Service;
+use App\Models\ProviderApplication;
+use App\Notifications\HomelyNotification;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -58,6 +60,61 @@ class BookingTest extends TestCase
             'service_id' => $service->id,
             'status' => 'Pending',
         ]);
+    }
+
+    public function test_new_booking_notifies_only_approved_providers_assigned_to_the_service(): void
+    {
+        $customer = $this->makeUser();
+        $providerUser = $this->makeUser();
+        $unassignedProviderUser = $this->makeUser();
+        $pendingProviderUser = $this->makeUser();
+        $service = Service::factory()->create();
+
+        $approved = ProviderApplication::create([
+            'user_id' => $providerUser->id,
+            'phone' => '+90 555 111 2233',
+            'service_category' => $service->category,
+            'experience_years' => 3,
+            'district' => 'Şişli',
+            'bio' => 'Approved provider profile.',
+            'status' => ProviderApplication::STATUS_APPROVED,
+        ]);
+        $approved->services()->attach($service);
+
+        $pending = ProviderApplication::create([
+            'user_id' => $pendingProviderUser->id,
+            'phone' => '+90 555 111 2244',
+            'service_category' => $service->category,
+            'experience_years' => 2,
+            'district' => 'Şişli',
+            'bio' => 'Pending provider profile.',
+            'status' => ProviderApplication::STATUS_PENDING,
+        ]);
+        $pending->services()->attach($service);
+
+        $this->actingAs($customer)
+            ->postJson('/bookings', $this->payload($service))
+            ->assertCreated();
+
+        $this->assertDatabaseHas('notifications', [
+            'notifiable_id' => $providerUser->id,
+            'notifiable_type' => User::class,
+            'type' => HomelyNotification::class,
+        ]);
+        $this->assertDatabaseMissing('notifications', [
+            'notifiable_id' => $unassignedProviderUser->id,
+            'notifiable_type' => User::class,
+            'type' => HomelyNotification::class,
+        ]);
+        $this->assertDatabaseMissing('notifications', [
+            'notifiable_id' => $pendingProviderUser->id,
+            'notifiable_type' => User::class,
+            'type' => HomelyNotification::class,
+        ]);
+
+        $notification = $providerUser->notifications()->firstOrFail();
+        $this->assertSame('New booking request', $notification->data['title']);
+        $this->assertSame(route('provider.dashboard'), $notification->data['url']);
     }
 
     public function test_customer_cannot_choose_status_or_owner(): void
