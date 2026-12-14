@@ -84,7 +84,7 @@ class MessageController extends Controller
         ]);
 
         $recipientIds = $booking->user_id === $request->user()->id
-            ? $booking->service->providers()->where('provider_applications.status', ProviderApplication::STATUS_APPROVED)->pluck('users.id')
+            ? ProviderApplication::query()->where('status', ProviderApplication::STATUS_APPROVED)->whereHas('services', fn ($query) => $query->where('services.id', $booking->service_id))->pluck('user_id')
             : collect([$booking->user_id]);
 
         foreach ($recipientIds->unique() as $recipientId) {
