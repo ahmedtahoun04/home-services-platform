@@ -10,6 +10,13 @@
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
         body{font-family:'Plus Jakarta Sans','Inter',sans-serif}
+        /* Keep form values readable when the site is in dark mode but forms use light surfaces. */
+        input, textarea, select { color: #0f172a; }
+        input::placeholder, textarea::placeholder { color: #94a3b8; opacity: 1; }
+        input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus {
+            -webkit-text-fill-color: #0f172a;
+            transition: background-color 9999s ease-in-out 0s;
+        }
         .coral-selected-day{position:relative;background-color:#E88D67!important;color:#fff!important;overflow:hidden}
         .coral-selected-day:after{content:'';position:absolute;top:0;right:0;width:10px;height:10px;background:linear-gradient(225deg,#fff 48%,rgba(15,23,42,.16) 50%,#D97B54 52%);border-bottom-left-radius:3px}
         .date-badge-corner{position:relative;overflow:hidden}.date-badge-corner:after{content:'';position:absolute;top:0;right:0;width:10px;height:10px;background:#E88D67;border-bottom-left-radius:4px}
