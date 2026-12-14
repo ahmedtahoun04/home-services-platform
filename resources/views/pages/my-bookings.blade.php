@@ -63,7 +63,7 @@
             <div class="flex flex-wrap items-center gap-2 sm:justify-end">
                 <div class="mr-2"><span class="text-[10px] text-slate-400 block">Fixed price</span><strong class="text-lg text-slate-900 dark:text-white">${{ number_format((float)$booking->service->price,2) }}</strong></div>
                 <a href="{{ route('service.details',['id'=>$booking->service_id]) }}" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-homely-teal text-xs font-bold text-slate-700 dark:text-slate-200">Book Again</a>
-                @if(in_array($status,['Pending','Approved'],true))
+                @if($booking->canBeCancelledByCustomer())
                     <form action="{{ route('bookings.cancel',$booking) }}" method="POST" onsubmit="return confirm('Are you sure you want to cancel this booking?')">
                         @csrf @method('PATCH')
                         <button type="submit" class="px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-300 text-xs font-bold">Cancel</button>
