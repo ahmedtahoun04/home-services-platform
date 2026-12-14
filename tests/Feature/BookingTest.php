@@ -444,6 +444,11 @@ class BookingTest extends TestCase
             ->assertJsonPath('data.status', 'Completed');
 
         $this->assertDatabaseHas('bookings', ['id' => $booking->id, 'status' => 'Completed']);
+
+        $this->assertSame(2, $booking->user->notifications()->count());
+        $latestNotification = $booking->user->notifications()->latest()->firstOrFail();
+        $this->assertSame('Booking status updated', $latestNotification->data['title']);
+        $this->assertSame(route('bookings.view'), $latestNotification->data['url']);
     }
 
     public function test_status_cannot_skip_a_step(): void
