@@ -20,7 +20,7 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-    Route::get('/my-bookings', [HomeController::class, 'myBookings'])->name('bookings.view');
+    Route::get('/my-bookings', [HomeController::class, 'myBookings'])->name('bookings.view');\n    Route::get('/become-provider', [ProviderApplicationController::class, 'create'])->name('provider-application.create');\n    Route::post('/become-provider', [ProviderApplicationController::class, 'store'])->name('provider-application.store');
     Route::patch('/my-bookings/{booking}/cancel', [HomeController::class, 'cancelBooking'])->name('bookings.cancel');
     Route::get('/bookings', [BookingController::class, 'myBookings'])->name('bookings.index');
     Route::post('/bookings', [BookingController::class, 'store'])->name('bookings.store');
@@ -33,7 +33,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         'bookingCount' => Booking::count(),
         'pendingBookingCount' => Booking::where('status', Booking::STATUS_PENDING)->count(),
     ]))->name('dashboard');
-    Route::view('/manage-bookings', 'admin.bookings.index')->name('pages.bookings');
+    Route::view('/manage-bookings', 'admin.bookings.index')->name('pages.bookings');\n    Route::get('/providers', [AdminProviderApplicationController::class, 'index'])->name('providers.index');\n    Route::patch('/providers/{application}', [AdminProviderApplicationController::class, 'update'])->name('providers.update');
     Route::view('/manage-services', 'admin.services.index')->name('pages.services');
     Route::apiResource('services', AdminServiceController::class);
     Route::get('/bookings', [BookingController::class, 'index'])->name('bookings.index');
