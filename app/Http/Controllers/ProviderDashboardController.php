@@ -22,20 +22,21 @@ class ProviderDashboardController extends Controller
     {
         $application = $this->approvedApplication((int) $request->user()->id);
 
-        $bookings = Booking::query()
-            ->with(['service', 'user'])
+        $bookingQuery = Booking::query()
             ->whereHas('service.providers', function ($query) use ($application) {
                 $query->where('provider_applications.id', $application->id);
-            })
+            });
+
+        $counts = [
+            'pending' => (clone $bookingQuery)->where('status', Booking::STATUS_PENDING)->count(),
+            'approved' => (clone $bookingQuery)->where('status', Booking::STATUS_APPROVED)->count(),
+            'completed' => (clone $bookingQuery)->where('status', Booking::STATUS_COMPLETED)->count(),
+        ];
+
+        $bookings = $bookingQuery->with(['service', 'user'])
             ->latest('booking_date')
             ->latest('booking_time')
             ->paginate(15);
-
-        $counts = [
-            'pending' => (clone $bookings->getCollection())->where('status', Booking::STATUS_PENDING)->count(),
-            'approved' => (clone $bookings->getCollection())->where('status', Booking::STATUS_APPROVED)->count(),
-            'completed' => (clone $bookings->getCollection())->where('status', Booking::STATUS_COMPLETED)->count(),
-        ];
 
         return view('pages.provider-dashboard', compact('application', 'bookings', 'counts'));
     }
