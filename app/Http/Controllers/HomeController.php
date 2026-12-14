@@ -3,7 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Booking;
+use App\Models\ProviderApplication;
 use App\Models\Service;
+use App\Models\User;
+use App\Notifications\HomelyNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -76,7 +79,7 @@ class HomeController extends Controller
             ->pluck('user_id');
 
         foreach ($providerIds->unique() as $providerId) {
-            $provider = \\App\\Models\\User::find($providerId);
+            $provider = User::find($providerId);
             if ($provider) {
                 $provider->notify(new HomelyNotification(
                     'Booking cancelled',
