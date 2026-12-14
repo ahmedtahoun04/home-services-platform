@@ -107,6 +107,33 @@ class BookingTest extends TestCase
             ->assertJsonValidationErrors(['booking_date']);
     }
 
+    public function test_booking_requires_a_valid_istanbul_district_and_available_time_slot(): void
+    {
+        $service = Service::factory()->create();
+
+        $this->actingAs($this->makeUser())
+            ->postJson('/bookings', $this->payload($service, [
+                'district' => 'Not a district',
+                'booking_time' => '08:15 AM',
+            ]))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['district', 'booking_time']);
+    }
+
+    public function test_cannot_book_a_time_that_has_already_passed_today(): void
+    {
+        $service = Service::factory()->create();
+        $pastSlot = now('Europe/Istanbul')->subHours(2)->format('h:i A');
+
+        $this->actingAs($this->makeUser())
+            ->postJson('/bookings', $this->payload($service, [
+                'booking_date' => now('Europe/Istanbul')->toDateString(),
+                'booking_time' => $pastSlot,
+            ]))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['booking_date']);
+    }
+
     // ---------- Customer: my bookings ----------
 
     public function test_customer_sees_only_own_bookings(): void
