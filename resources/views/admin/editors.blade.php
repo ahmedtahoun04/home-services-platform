@@ -44,7 +44,10 @@
   <input id="edit-service-areas" name="areas" type="text" value="All Istanbul" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
 </div>
 <div>
-  <label class="block text-xs font-bold mb-1">Cover Photo URL</label>
+  <label class="block text-xs font-bold mb-1">Cover photo</label>
+  <label class="block mb-2">Upload a cover photo (up to 2 MB)
+      <input type="file" class="field" name="image" accept="image/png,image/jpeg,image/webp">
+  </label>
   <input id="edit-service-photo" name="photo" type="url" placeholder="https://images.unsplash.com/..." class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
 </div>
 <div>

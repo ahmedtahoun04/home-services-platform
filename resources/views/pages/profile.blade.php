@@ -34,7 +34,7 @@
       </div>
       <div>
         <label for="prof-phone" class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">Phone Number</label>
-        <input id="prof-phone" name="phone" value="{{ old('phone',$user->profile['phone'] ?? '') }}" type="tel" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+        <input id="prof-phone" name="phone" value="{{ old('phone',$user->profile['phone'] ?? '') }}" type="tel" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
       </div>
     </div>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -65,6 +65,20 @@
         </select>
       </div>
     </div>
+    <details class="rounded-xl border border-slate-200 dark:border-slate-700 p-4">
+        <summary class="cursor-pointer text-sm font-semibold">Change password</summary>
+        <div class="mt-4 space-y-3 text-sm">
+            <label class="block">Current password
+                <input type="password" name="current_password" class="field mt-1" autocomplete="current-password">
+            </label>
+            <label class="block">New password (at least 8 characters)
+                <input type="password" name="password" class="field mt-1" minlength="8" autocomplete="new-password">
+            </label>
+            <label class="block">Confirm new password
+                <input type="password" name="password_confirmation" class="field mt-1" minlength="8" autocomplete="new-password">
+            </label>
+        </div>
+    </details>
     <button type="submit" class="px-5 py-2.5 rounded-xl bg-homely-teal hover:bg-homely-tealHover text-white text-xs font-bold shadow-sm transition">Save Changes</button>
   </form>
 </div>
@@ -88,9 +102,15 @@
   <div id="provider-application-card" class="bg-linear-to-br from-teal-50 to-emerald-50/60 dark:from-slate-900 dark:to-teal-950/30 rounded-3xl border border-teal-200 dark:border-teal-800 p-6 shadow-card">
         <h3 class="font-bold mb-3">Become a Service Provider</h3>
         @if($application)
-            Application status <strong>{{ $application->status }}</strong>
+            <p>Application status <strong>{{ ucfirst($application->status) }}</strong></p>
+            @if($application->status === 'approved')
+                <a href="{{ route('provider.dashboard') }}" class="primary mt-3">Provider dashboard</a>
+            @elseif(!$application->listing)
+                <a href="{{ route('provider-application.create') }}" class="btn mt-3">Update application</a>
+            @endif
         @elseif($categories->isNotEmpty())
             <button class="primary" data-open="application">Apply Now</button>
+            <a class="block mt-3 text-sm font-semibold text-homely-teal" href="{{ route('provider-application.create') }}">Apply to join an existing service</a>
             @include('components.provider-application')
         @else
             <p class="muted">Applications open when service categories are available.</p>

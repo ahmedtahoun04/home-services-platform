@@ -80,6 +80,9 @@
     <span class="text-3xl font-extrabold text-homely-teal">${{ $service->price }}</span>
   </div>
             <form action="{{ route('appointment',$service) }}">
+                @if(request()->integer('provider_id'))
+                    <input type="hidden" name="provider_id" value="{{ request()->integer('provider_id') }}">
+                @endif
                 <input type="hidden" name="service_id" value="{{ $service->id }}">
                 <button class="primary w-full py-3.5 text-sm"><i data-lucide="calendar-plus" class="size-4"></i> Book Appointment</button>
             </form>

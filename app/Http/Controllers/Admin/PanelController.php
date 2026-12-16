@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
+use App\Models\ProviderApplication;
 use App\Models\Service;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,7 +24,7 @@ class PanelController extends Controller
             ->latest('id')->paginate(15)->withQueryString();
         $total = Booking::count();
         $active = Service::active()->count();
-        $pending = DB::table('provider_applications')->where('status', 'Pending')->count();
+        $pending = ProviderApplication::where('status', ProviderApplication::STATUS_PENDING)->count();
         $recent = Booking::with('service')->latest('id')->limit(5)->get();
         $months = collect(range(5, 0))->mapWithKeys(fn ($offset) => [now()->startOfMonth()->subMonths($offset)->format('Y-m') => 0]);
         $revenue = 0;
@@ -63,10 +64,10 @@ class PanelController extends Controller
 
     public function applications(): View
     {
-        $applications = DB::table('provider_applications as a')->join('users as u', 'a.user_id', '=', 'u.id')
-            ->select('a.*', 'u.name', 'u.email')->latest('a.id')->paginate(12);
+        $applications = ProviderApplication::with('user', 'services')->latest('id')->paginate(12);
+        $available = Service::active()->whereNull('provider_id')->orderBy('name')->get()->groupBy('category');
 
-        return view('admin.applications', compact('applications'));
+        return view('admin.applications', compact('applications', 'available'));
     }
 
     public function notes(Booking $booking, Request $request): RedirectResponse

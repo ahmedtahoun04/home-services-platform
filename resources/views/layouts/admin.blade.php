@@ -22,7 +22,8 @@
       <div class="grow min-w-0">
         <header class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 p-4 border-b border-slate-200 dark:border-slate-800">
             <h1 class="font-bold">@yield('title')</h1>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center flex-wrap gap-2">
+                @include('components.alerts')
                 <button class="btn" data-theme="toggle" aria-label="Toggle theme"><i data-lucide="sun-moon" class="size-4"></i></button>
                 @include('components.account-links')
             </div>

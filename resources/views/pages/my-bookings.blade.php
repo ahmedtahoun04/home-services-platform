@@ -35,7 +35,7 @@
       </div>
       <div>
         <div class="flex flex-wrap items-center gap-2">
-          <span class="text-xs font-bold text-slate-400">BK-{{ $booking->id }}</span>
+          <span class="text-xs font-bold text-slate-400" aria-label="Booking #{{ $booking->id }}">BK-{{ $booking->id }}</span>
           <h3 class="text-base font-bold">{{ $booking->snapshot['service'] ?? $booking->service->name }}</h3>
           <x-status :status="$booking->status" />
         </div>
@@ -46,9 +46,7 @@
     </div>
             <div class="flex flex-wrap items-center gap-2">
                 <a class="btn" href="{{ route('bookings.record',$booking) }}"><i data-lucide="file-text" class="size-4"></i> View Full Record</a>
-                @if($booking->service->is_active)
-                    <a class="btn active" href="{{ route('messages',$booking->service_id) }}">Chat</a>
-                @endif
+                <a class="btn active" href="{{ route('messages.show', $booking) }}">Chat</a>
                 @if($booking->canCancel())
                     <form method="POST" action="{{ route('bookings.cancel',$booking) }}" data-confirm="Cancel this appointment?">
                         @csrf

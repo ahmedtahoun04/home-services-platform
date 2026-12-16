@@ -32,5 +32,6 @@ return [
             'photo' => 'https://images.unsplash.com/photo-1581094288338-2314dddb7ece?auto=format&fit=crop&w=800&q=80',
         ],
     ],
+    'legacy_slots' => ['09:00 AM', '10:30 AM', '12:00 PM', '01:30 PM', '03:00 PM', '04:30 PM'],
     'slots' => ['09:30', '10:15', '11:30', '12:00', '14:00', '15:15', '16:30', '17:45'],
 ];

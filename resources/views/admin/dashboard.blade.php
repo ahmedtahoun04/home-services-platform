@@ -51,7 +51,11 @@
       </div>
     </div>
     <section class="panel space-y-4">
-        <h2 class="font-bold">Bookings &amp; Records</h2>
+        <div class="flex flex-wrap items-center gap-3">
+            <h2 class="font-bold mr-auto">Booking Management</h2>
+            <a class="btn" href="{{ route('admin.pages.bookings', ['status'=>'Pending']) }}">Pending bookings</a>
+            <a class="btn" href="{{ route('admin.pages.services') }}">Manage services</a>
+        </div>
         <form class="flex flex-wrap gap-2">
             <input type="search" class="field sm:max-w-xs" name="search" value="{{ $search }}" placeholder="Search ID or customer">
             <select name="status" aria-label="Status" class="field sm:max-w-48">

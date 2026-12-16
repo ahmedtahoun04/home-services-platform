@@ -11,6 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Storage;
 
 class ServiceController extends Controller
 {
@@ -35,7 +36,14 @@ class ServiceController extends Controller
     /** POST /admin/services */
     public function store(ServiceRequest $request): JsonResponse
     {
-        $service = Service::create($request->validated())->refresh();
+        $data = $request->validated();
+        unset($data['image']);
+
+        if ($request->hasFile('image')) {
+            $data['image_path'] = $request->file('image')->store('services', 'public');
+        }
+
+        $service = Service::create($data)->refresh();
 
         return (new ServiceResource($service))
             ->additional(['message' => 'Service created successfully.'])
@@ -52,7 +60,18 @@ class ServiceController extends Controller
     /** PUT/PATCH /admin/services/{service} */
     public function update(ServiceRequest $request, Service $service): ServiceResource
     {
-        $service->update($request->validated());
+        $data = $request->validated();
+        unset($data['image']);
+
+        if ($request->hasFile('image')) {
+            if ($service->image_path) {
+                Storage::disk('public')->delete($service->image_path);
+            }
+
+            $data['image_path'] = $request->file('image')->store('services', 'public');
+        }
+
+        $service->update($data);
 
         return (new ServiceResource($service->refresh()))
             ->additional(['message' => 'Service updated successfully.']);
@@ -64,6 +83,10 @@ class ServiceController extends Controller
         // A service that has bookings must be kept (bookings point to it).
         if (Booking::where('service_id', $service->id)->exists()) {
             abort(409, 'This service has bookings and cannot be deleted. Set it to inactive instead.');
+        }
+
+        if ($service->image_path) {
+            Storage::disk('public')->delete($service->image_path);
         }
 
         $service->delete();

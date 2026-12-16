@@ -89,6 +89,15 @@
 
       <form id="booking-form" method="POST" action="{{ route('bookings.store') }}" class="space-y-4" data-reserved="{{ json_encode($reserved) }}" data-today="{{ $today->toDateString() }}" data-time="{{ $today->format('H:i') }}">
             @csrf
+            @if($providers->isNotEmpty())
+                <label class="block text-sm font-semibold">Your provider
+                    <select name="provider_id" id="appointment-provider" class="field mt-1" required>
+                        @foreach($providers as $provider)
+                            <option value="{{ $provider->user_id }}" @selected($provider->user_id == old('provider_id', request()->integer('provider_id')))>{{ $provider->user->name }}</option>
+                        @endforeach
+                    </select>
+                </label>
+            @endif
             <input type="hidden" name="service_id" value="{{ $service->id }}">
             <input type="hidden" name="booking_date" value="{{ old('booking_date',$first->toDateString()) }}">
             <input type="hidden" name="booking_time" value="{{ old('booking_time',config('homely.slots')[0]) }}">

@@ -4,10 +4,13 @@ export function setupEditor(form) {
     async function save(url,method,data,button) {
         button.disabled = true;
         try {
+            const multipart = data instanceof FormData;
+            const headers = { Accept:'application/json', 'X-CSRF-TOKEN':csrf };
+            if (!multipart) headers['Content-Type'] = 'application/json';
             const response = await fetch(url, {
                 method,
-                headers: { Accept:'application/json', 'Content-Type':'application/json', 'X-CSRF-TOKEN':csrf },
-                body: JSON.stringify(data),
+                headers,
+                body: multipart ? data : JSON.stringify(data),
             });
             if (!response.ok) {
                 const payload = await response.json();
@@ -40,7 +43,18 @@ export function setupEditor(form) {
         const data = Object.fromEntries(new FormData(form));
         for (const name of ['languages','areas']) data[name] = data[name].split(',').map(x => x.trim()).filter(Boolean);
         const url = form.dataset.endpoint;
-        save(url || form.action,url ? 'PATCH' : 'POST',data,event.submitter);
+        if (data.image.size) {
+            const upload = new FormData();
+            if (url) upload.set('_method', 'PATCH');
+            for (const [name, value] of Object.entries(data)) {
+                if (Array.isArray(value)) value.forEach(item => upload.append(name + '[]', item));
+                else upload.set(name, value);
+            }
+            save(url || form.action, 'POST', upload, event.submitter);
+        } else {
+            delete data.image;
+            save(url || form.action, url ? 'PATCH' : 'POST', data, event.submitter);
+        }
     };
     for (const button of document.querySelectorAll('[data-active]')) {
         button.onclick = () => save(button.dataset.action,'PATCH',{ is_active: button.dataset.active === '1' },button);

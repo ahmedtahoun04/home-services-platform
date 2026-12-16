@@ -37,12 +37,8 @@ return new class extends Migration
             $table->foreignId('service_id')->constrained()->cascadeOnDelete();
             $table->primary(['user_id', 'service_id']);
         });
-        Schema::create('provider_applications', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('user_id')->unique()->constrained()->cascadeOnDelete();
-            $table->json('listing');
-            $table->string('status')->default('Pending');
-            $table->timestamps();
+        Schema::table('provider_applications', function (Blueprint $table) {
+            $table->json('listing')->nullable();
         });
         Schema::create('reviews', function (Blueprint $table) {
             $table->id();
@@ -79,7 +75,12 @@ return new class extends Migration
 
     public function down(): void
     {
-        foreach (['messages', 'review_replies', 'review_likes', 'reviews', 'provider_applications', 'favorites', 'categories'] as $name) {
+        if (Schema::hasColumn('provider_applications', 'service_category')) {
+            Schema::table('provider_applications', fn (Blueprint $table) => $table->dropColumn('listing'));
+        } else {
+            Schema::dropIfExists('provider_applications');
+        }
+        foreach (['messages', 'review_replies', 'review_likes', 'reviews', 'favorites', 'categories'] as $name) {
             Schema::dropIfExists($name);
         }
         Schema::table('bookings', function (Blueprint $table) {

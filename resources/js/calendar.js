@@ -8,7 +8,10 @@ export function setupCalendar(form) {
     const dateKey = day => [day.getFullYear(),pad(day.getMonth()+1),pad(day.getDate())].join('-');
     const today = form.dataset.today;
     const reserved = JSON.parse(form.dataset.reserved);
-    const unavailable = (day, slot) => (day === today && slot <= form.dataset.time) || Boolean(reserved[day]?.includes(slot));
+    const provider = form.elements.provider_id;
+    const unavailable = (day, slot) => (day === today && slot <= form.dataset.time)
+        || reserved[0]?.[day]?.includes(slot) || reserved[provider?.value]?.[day]?.includes(slot);
+    provider?.addEventListener('change', draw);
     const month = parse(date.value);
     month.setDate(1);
 

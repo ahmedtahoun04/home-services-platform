@@ -27,6 +27,7 @@ class ServiceRequest extends FormRequest
             // instead of sending null, otherwise the database would reject it.
             'rating' => ['sometimes', 'numeric', 'between:0,5'],
             'provider' => ['nullable', 'string', 'max:150'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'photo' => ['nullable', 'url:https', 'max:1500'],
             'experience' => ['nullable', 'integer', 'between:0,100'],
             'response_minutes' => ['nullable', 'integer', 'between:1,1440'],

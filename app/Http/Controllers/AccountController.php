@@ -27,6 +27,8 @@ class AccountController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($user)],
+            'current_password' => ['nullable', 'required_with:password', 'current_password'],
+            'password' => ['nullable', 'string', 'min:8', 'confirmed'],
             'phone' => ['nullable', 'string', 'max:32'],
             'district' => ['nullable', Rule::in(config('homely.districts'))],
             'language' => ['nullable', Rule::in(['English', 'Arabic', 'Turkish', 'German'])],
@@ -39,17 +41,20 @@ class AccountController extends Controller
         if ($user->isDirty('email')) {
             $user->email_verified_at = null;
         }
-        $profile = $request->only(['phone', 'district', 'language', 'address', 'avatar']);
+        if ($request->filled('password')) {
+            $user->password = $data['password'];
+        }
+        $profile = array_replace($user->profile ?? [], $request->only(['phone', 'district', 'language', 'address', 'avatar']));
         if ($request->hasFile('image')) {
             $path = $request->file('image')->store('avatars', 'public');
             $profile['upload'] = $path;
-        } elseif (empty($profile['avatar'])) {
-            $profile['upload'] = $user->profile['upload'] ?? null;
+        } elseif ($request->filled('avatar') && $request->input('avatar') !== ($user->profile['avatar'] ?? null)) {
+            unset($profile['upload']);
         }
         $user->profile = $profile;
         $user->save();
 
-        return back()->with('success', 'Profile saved.');
+        return redirect()->route('profile.edit')->with('success', 'Profile saved.');
     }
 
     public function favorite(Request $request, Service $service): RedirectResponse

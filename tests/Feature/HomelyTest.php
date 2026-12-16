@@ -105,7 +105,7 @@ class HomelyTest extends TestCase
             'languages' => ['TR', 'EN'], 'areas' => ['All Istanbul'], 'description' => 'Garden planning', 'status' => 'Approved'];
         $this->actingAs($provider)->post('/applications', $listing)->assertSessionHasNoErrors();
         $application = DB::table('provider_applications')->sole();
-        $this->assertSame('Pending', $application->status);
+        $this->assertSame('pending', $application->status);
         $this->assertDatabaseCount('services', 1);
         $url = route('admin.applications.decide', $application->id);
         $this->patch($url, ['status' => 'Approved'])->assertForbidden();

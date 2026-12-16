@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Service extends Model
 {
@@ -16,7 +17,7 @@ class Service extends Model
         'description',
         'price',
         'rating',
-        'is_active', 'provider', 'photo', 'experience', 'response_minutes', 'languages', 'areas',
+        'image_path', 'is_active', 'provider', 'photo', 'experience', 'response_minutes', 'languages', 'areas',
     ];
 
     protected function casts(): array
@@ -27,6 +28,16 @@ class Service extends Model
             'rating' => 'decimal:1',
             'is_active' => 'boolean',
         ];
+    }
+
+    public function providers(): BelongsToMany
+    {
+        return $this->belongsToMany(ProviderApplication::class)->withTimestamps();
+    }
+
+    public function approvedProviders(): BelongsToMany
+    {
+        return $this->providers()->where('status', ProviderApplication::STATUS_APPROVED);
     }
 
     public function covers(?string $district): bool
@@ -54,6 +65,10 @@ class Service extends Model
 
     public function cover(): string
     {
+        if ($this->image_path) {
+            return asset('storage/'.$this->image_path);
+        }
+
         $categories = config('homely.categories');
 
         return self::imageUrl($this->photo ?: ($categories[$this->category]['photo'] ?? $categories['Plumbing']['photo']));

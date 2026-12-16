@@ -17,13 +17,14 @@ class BookingRequest extends FormRequest
         return [
             // Only active services can be booked.
             'service_id' => ['required', 'integer', Rule::exists('services', 'id')->where('is_active', true)],
-            'booking_date' => ['required', 'date', 'after_or_equal:today'],
-            'booking_time' => ['required', 'string', 'max:50'],
-            'address' => ['nullable', 'string', 'max:255'],
+            'provider_id' => ['nullable', 'integer'],
+            'booking_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
+            'booking_time' => ['required', 'string', Rule::in([...config('homely.slots'), ...config('homely.legacy_slots')])],
+            'address' => ['required', 'string', 'max:255'],
             'contact_name' => ['nullable', 'string', 'max:255'],
             'phone' => ['nullable', 'string', 'max:32'],
             'email' => ['nullable', 'email', 'max:255'],
-            'district' => ['nullable', Rule::in(config('homely.districts'))],
+            'district' => ['required', Rule::in(config('homely.districts'))],
             'notes' => ['nullable', 'string', 'max:1000'],
         ];
     }

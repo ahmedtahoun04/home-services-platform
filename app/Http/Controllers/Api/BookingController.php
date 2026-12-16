@@ -7,11 +7,13 @@ use App\Http\Requests\BookingRequest;
 use App\Http\Resources\BookingResource;
 use App\Models\Booking;
 use App\Models\Service;
+use App\Notifications\HomelyNotification;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -36,30 +38,40 @@ class BookingController extends Controller
             if (! $service->covers($data['district'] ?? null)) {
                 throw ValidationException::withMessages(['district' => 'This provider does not cover that district.']);
             }
-            if (! empty($data['district'])) {
-                $request->validate(['booking_date' => ['date_format:Y-m-d'], 'booking_time' => [Rule::in(config('homely.slots'))], 'address' => ['required', 'string']]);
-                $visit = Carbon::parse($data['booking_date'].' '.$data['booking_time'], 'Europe/Istanbul');
-                if ($visit->isPast() || $visit->isSunday()) {
-                    throw ValidationException::withMessages(['booking_time' => 'Choose a future time from Monday to Saturday.']);
-                }
+            $visit = Carbon::parse($data['booking_date'].' '.$data['booking_time'], 'Europe/Istanbul');
+            if ($visit->lte(now('Europe/Istanbul')) || $visit->isSunday()) {
+                throw ValidationException::withMessages(['booking_date' => 'Choose a future time from Monday to Saturday.']);
             }
-            $taken = Booking::whereBelongsTo($service)
-                ->whereDate('booking_date', Carbon::parse($data['booking_date'])->toDateString())
-                ->where('booking_time', $data['booking_time'])
-                ->whereIn('status', [Booking::STATUS_PENDING, Booking::STATUS_APPROVED])->exists();
+
+            $providers = $service->approvedProviders()->with('user')->lockForUpdate()->get();
+            $providerId = $data['provider_id'] ?? $service->provider_id ?? ($providers->count() === 1 ? $providers->first()->user_id : null);
+            $provider = $providers->firstWhere('user_id', $providerId);
+            if (($providerId !== null || $providers->isNotEmpty()) && ! $provider) {
+                throw ValidationException::withMessages(['provider_id' => 'Choose an assigned provider for this service.']);
+            }
+            $taken = Booking::reservedFor($service, $provider ? [$provider->user_id] : [])
+                ->whereDate('booking_date', $visit->toDateString())
+                ->whereIn('booking_time', [$visit->format('H:i'), $visit->format('h:i A')])
+                ->lockForUpdate()->first(['id']);
             if ($taken) {
                 throw ValidationException::withMessages(['booking_time' => 'That appointment has already been requested. Please choose a different time.']);
             }
             $booking = new Booking($request->safe()->only(['service_id', 'booking_date', 'booking_time', 'address', 'notes']));
+            $booking->booking_time = $visit->format('H:i');
+            $booking->provider_id = $provider?->user_id;
             $booking->user_id = $user->id;
             $booking->status = Booking::STATUS_PENDING;
             $booking->snapshot = [
                 'name' => $data['contact_name'] ?? $user->name, 'email' => $data['email'] ?? $user->email,
                 'phone' => $data['phone'] ?? null, 'district' => $data['district'] ?? null,
-                'service' => $service->name, 'price' => $service->price, 'provider' => $service->providerName(),
+                'service' => $service->name, 'price' => $service->price, 'provider' => $provider?->user->name ?? $service->providerName(),
             ];
             $booking->record($user, 'Booking requested');
             $booking->save();
+
+            $provider?->user->notify(new HomelyNotification(
+                'New booking request', 'A customer requested '.$service->name.'.', route('provider.dashboard'), 'booking'
+            ));
 
             return $booking->setRelation('service', $service);
         });
@@ -84,6 +96,9 @@ class BookingController extends Controller
             $own->status = Booking::STATUS_CANCELLED;
             $own->record($request->user(), 'Cancelled');
             $own->save();
+            Notification::send($own->providerUsers(), new HomelyNotification(
+                'Booking cancelled', 'The customer cancelled their '.$own->service->name.' booking.', route('provider.dashboard'), 'booking'
+            ));
         });
 
         return redirect()->route('bookings.view', ['tab' => 'cancelled'])->with('success', 'Booking cancelled.');
@@ -109,16 +124,25 @@ class BookingController extends Controller
         $newStatus = $validated['status'];
 
         $booking = DB::transaction(function () use ($booking, $request, $newStatus) {
-            $booking = Booking::lockForUpdate()->findOrFail($booking->id);
+            $asProvider = $request->routeIs('provider.bookings.status');
+            $booking = Booking::when($asProvider, fn ($q) => $q->forProvider($request->user()->id))
+                ->lockForUpdate()->findOrFail($booking->id);
             if (! $booking->canMoveTo($newStatus)) {
                 throw ValidationException::withMessages([
                     'status' => ["A {$booking->status} booking cannot be changed to {$newStatus}."],
                 ]);
             }
 
+            if ($asProvider) {
+                $booking->provider_id = $request->user()->id;
+            }
             $booking->status = $newStatus;
             $booking->record($request->user(), $newStatus);
             $booking->save();
+
+            $booking->user->notify(new HomelyNotification(
+                'Booking status updated', 'Your '.$booking->service->name.' booking is now '.$newStatus.'.', route('bookings.view'), 'booking'
+            ));
 
             return $booking;
         });

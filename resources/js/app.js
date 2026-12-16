@@ -1,11 +1,11 @@
-import { createIcons, ArrowLeft, ArrowRight, BadgeCheck, CalendarClock, CalendarPlus, CheckCircle2,
+import { createIcons, ArrowLeft, ArrowRight, BadgeCheck, Bell, CalendarClock, CalendarPlus, CheckCircle2,
     ChevronDown, ChevronLeft, ChevronRight, Droplets, FileText, Heart, Home, Layers, LayoutDashboard,
     LogOut, MapPin, Menu, MessageSquare, Moon, Paintbrush, Plus, Search, Send, ShieldCheck, Sparkles,
     Star, Sun, SunMoon, Trees, UserCheck, Wind, Wrench, X, Zap } from 'lucide';
 import { setupCalendar } from './calendar';
 import { setupEditor } from './services';
 
-const icons = { ArrowLeft, ArrowRight, BadgeCheck, CalendarClock, CalendarPlus, CheckCircle2,
+const icons = { ArrowLeft, ArrowRight, BadgeCheck, Bell, CalendarClock, CalendarPlus, CheckCircle2,
     ChevronDown, ChevronLeft, ChevronRight, Droplets, FileText, Heart, Home, Layers, LayoutDashboard,
     LogOut, MapPin, Menu, MessageSquare, Moon, Paintbrush, Plus, Search, Send, ShieldCheck, Sparkles,
     Star, Sun, SunMoon, Trees, UserCheck, Wind, Wrench, X, Zap };
@@ -91,7 +91,8 @@ if (chat) {
         try {
             const response = await fetch(location.href, { cache: 'no-store' });
             const updated = new DOMParser().parseFromString(await response.text(),'text/html').getElementById('chat-messages-area');
-            if (updated && updated.childElementCount !== chat.childElementCount) {
+            if (updated && updated.dataset.last !== chat.dataset.last) {
+                chat.dataset.last = updated.dataset.last;
                 chat.replaceChildren(...updated.children);
                 chat.scrollTop = chat.scrollHeight;
             }
@@ -100,3 +101,36 @@ if (chat) {
 }
 if (byId('booking-form')) setupCalendar(byId('booking-form'));
 if (byId('edit-form')) setupEditor(byId('edit-form'));
+
+const provider = byId('appointment-provider');
+if (provider) {
+    const updateName = () => {
+        const name = provider.selectedOptions[0].textContent;
+        byId('summary-provider').textContent = name;
+        byId('book-header-provider').textContent = name;
+    };
+    provider.addEventListener('change', updateName);
+    updateName();
+}
+
+const inbox = document.querySelector('[data-inbox]');
+if (inbox) {
+    let checking = false;
+    async function refreshUnread() {
+        if (document.hidden || checking) return;
+        checking = true;
+        try {
+            const response = await fetch(inbox.dataset.inbox, { headers: { Accept: 'application/json' }, cache: 'no-store' });
+            if (!response.ok) return;
+            const totals = await response.json();
+            for (const badge of document.querySelectorAll('[data-count], [data-thread]')) {
+                const count = badge.dataset.thread ? totals.threads[badge.dataset.thread] : totals[badge.dataset.count];
+                badge.hidden = !count;
+                badge.textContent = count > 99 ? '99+' : String(count || 0);
+            }
+        } catch { /* Keep the last counts while offline. */ }
+        finally { checking = false; }
+    }
+    setInterval(refreshUnread, 10000);
+    document.addEventListener('visibilitychange', refreshUnread);
+}

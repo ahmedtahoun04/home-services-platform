@@ -52,18 +52,24 @@ class HomeController extends Controller
     {
         abort_unless($service->is_active, 404);
         $services = Service::active()->orderBy('name')->get(['id', 'name', 'price']);
+        $providers = $service->approvedProviders()->with('user')->get();
         $districts = collect(config('homely.districts'))->filter(fn ($item) => $service->covers($item));
         $today = now('Europe/Istanbul');
-        $reserved = Booking::whereBelongsTo($service)->whereIn('status', [Booking::STATUS_PENDING, Booking::STATUS_APPROVED])
+        $reserved = Booking::reservedFor($service, $providers->pluck('user_id')->all())
             ->whereDate('booking_date', '>=', $today->toDateString())
-            ->get(['booking_date', 'booking_time'])->groupBy(fn ($row) => $row->booking_date->toDateString())
-            ->map(fn ($rows) => $rows->pluck('booking_time')->all());
+            ->get(['booking_date', 'booking_time', 'provider_id'])
+            ->groupBy(fn (Booking $booking) => $booking->provider_id ?? 0)
+            ->map(fn ($schedule) => $schedule->groupBy(fn (Booking $row) => $row->booking_date->toDateString())
+                ->map(fn ($rows) => $rows->map(fn (Booking $row) => $row->appointmentTime())->all()));
+
+        $selected = $providers->firstWhere('user_id', old('provider_id', request()->integer('provider_id'))) ?? $providers->first();
         $first = $today->copy()->addDay();
-        while ($first->isSunday() || ! array_diff(config('homely.slots'), $reserved->get($first->toDateString(), []))) {
+        while ($first->isSunday() || ! array_diff(config('homely.slots'),
+            $reserved[0][$first->toDateString()] ?? [], $reserved[$selected?->user_id][$first->toDateString()] ?? [])) {
             $first->addDay();
         }
 
-        return view('pages.appointment', compact('service', 'services', 'districts', 'today', 'first', 'reserved'));
+        return view('pages.appointment', compact('service', 'services', 'providers', 'districts', 'today', 'first', 'reserved'));
     }
 
     public function myBookings(Request $request): View
