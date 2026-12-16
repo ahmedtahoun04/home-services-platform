@@ -13,14 +13,7 @@
             <p class="text-sm mt-3"><span class="text-slate-500">{{ $isProvider ? 'Customer' : 'Assigned provider' }}:</span> <span class="font-semibold">{{ $conversationPartner ?: 'No provider assigned yet' }}</span></p>
         </div>
 
-        @if(session('success'))
-            <div class="mx-5 mt-4 rounded-xl bg-emerald-50 text-emerald-800 px-4 py-3 text-sm">{{ session('success') }}</div>
-        @endif
-        @if($errors->any())
-            <div class="mx-5 mt-4 rounded-xl bg-rose-50 text-rose-700 px-4 py-3 text-sm">{{ $errors->first() }}</div>
-        @endif
-
-        <div id="message-thread" class="h-[420px] overflow-y-auto p-5 space-y-3 bg-slate-50 dark:bg-slate-950">
+        <div id="chat-messages-area" data-last="{{ $messages->last()?->id }}" class="h-[420px] overflow-y-auto p-5 space-y-3 bg-slate-50 dark:bg-slate-950">
             @forelse($messages as $message)
                 <div id="{{ $loop->last ? 'latest-message' : '' }}" class="flex {{ (int) $message->sender_id === (int) auth()->id() ? 'justify-end' : 'justify-start' }}">
                     <div class="max-w-[85%] sm:max-w-[70%] rounded-2xl px-4 py-3 {{ (int) $message->sender_id === (int) auth()->id() ? 'bg-homely-teal text-white rounded-br-md' : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-bl-md' }}">
@@ -45,12 +38,3 @@
     </div>
 </section>
 @endsection
-
-@push('scripts')
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-    const thread = document.getElementById('message-thread');
-    if (thread) thread.scrollTop = thread.scrollHeight;
-});
-</script>
-@endpush

@@ -109,5 +109,4 @@ class ProviderDirectoryTest extends TestCase
             ->put(route('admin.providers.services', $provider), ['service_ids' => [$service->id]])
             ->assertForbidden();
     }
-
 }

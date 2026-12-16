@@ -6,6 +6,7 @@ use App\Models\Booking;
 use App\Models\ProviderApplication;
 use App\Models\Service;
 use App\Models\User;
+use App\Notifications\HomelyNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -83,7 +84,6 @@ class BookingMessageTest extends TestCase
         $this->assertDatabaseCount('booking_messages', 0);
     }
 
-
     public function test_provider_dashboard_displays_unread_message_count_for_its_bookings(): void
     {
         $customer = User::factory()->create();
@@ -104,8 +104,6 @@ class BookingMessageTest extends TestCase
             ->assertSee('>1</span>', false);
     }
 
-
-
     public function test_new_booking_message_notifies_the_other_conversation_participant(): void
     {
         $customer = User::factory()->create();
@@ -124,7 +122,7 @@ class BookingMessageTest extends TestCase
         $this->assertDatabaseHas('notifications', [
             'notifiable_id' => $providerUser->id,
             'notifiable_type' => User::class,
-            'type' => \App\Notifications\HomelyNotification::class,
+            'type' => HomelyNotification::class,
         ]);
 
         $notification = $providerUser->notifications()->firstOrFail();

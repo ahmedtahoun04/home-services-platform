@@ -1,9 +1,96 @@
 @import 'tailwindcss';
-
+@import '@fontsource-variable/plus-jakarta-sans';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+    --color-homely-teal: #0d9488;
+    --color-homely-tealHover: #0f766e;
+    --color-homely-tealSoft: #f0fdfa;
+    --color-homely-coral: #e88d67;
+    --color-homely-coralHover: #d97b54;
+    --color-homely-coralSoft: #fdf3ee;
+    --shadow-soft: 0 4px 20px -2px rgb(15 23 42 / 6%), 0 2px 6px -1px rgb(15 23 42 / 4%);
+    --shadow-card: 0 1px 3px 0 rgb(15 23 42 / 5%), 0 1px 2px -1px rgb(15 23 42 / 3%);
 }
+
+@layer base {
+    button:not(:disabled), summary { cursor: pointer }
+    :focus-visible { outline: 2px solid #0d9488; outline-offset: 3px }
+    html.dark { color-scheme: dark }
+    [hidden] { display: none !important }
+    dialog { margin: auto; color: inherit }
+    dialog::backdrop { background: rgb(15 23 42 / .6) }
+    h1, h2, h3, p { overflow-wrap: anywhere }
+}
+@layer components {
+    .panel { @apply bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-card p-5 sm:p-6; }
+    .btn, .primary { @apply inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-bold transition; }
+    .btn { @apply border border-slate-200 dark:border-slate-700 hover:border-homely-teal; }
+    .primary { @apply bg-homely-teal text-white hover:bg-homely-tealHover; }
+    .field { @apply w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm; }
+    .active { @apply bg-homely-tealSoft dark:bg-teal-950 text-homely-teal; }
+    .chip:has(:checked) { @apply bg-homely-teal text-white border-homely-teal; }
+    .muted { @apply text-sm text-slate-500 dark:text-slate-400; }
+}
+@media print {
+    header, footer, nav, button, form, .no-print { display:none !important }
+    body { background: white !important; color: black !important }
+}
+@media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important }
+}
+/* Folded-corner aesthetic for selected calendar date */
+.coral-selected-day {
+  position: relative;
+  background-color: #E88D67 !important;
+  color: #FFFFFF !important;
+  overflow: hidden;
+}
+.coral-selected-day::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 10px;
+  height: 10px;
+  background: linear-gradient(225deg, #FFFFFF 48%, rgba(15, 23, 42, 0.16) 50%, #D97B54 52%);
+  border-bottom-left-radius: 3px;
+}
+.dark .coral-selected-day::after {
+  background: linear-gradient(225deg, #1E293B 48%, rgba(0, 0, 0, 0.3) 50%, #D97B54 52%);
+}
+
+/* Date badge corner accent in My Bookings */
+.date-badge-corner {
+  position: relative;
+  overflow: hidden;
+}
+.date-badge-corner::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 10px;
+  height: 10px;
+  background-color: #E88D67;
+  border-bottom-left-radius: 4px;
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+.dark ::-webkit-scrollbar-thumb { background: #475569; }
+
+/* Smooth fade-in */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in { animation: fadeIn 0.2s ease-out forwards; }
+
+/* Hide scrollbar for horizontal chip strip */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }

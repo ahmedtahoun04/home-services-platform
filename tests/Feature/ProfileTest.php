@@ -23,7 +23,7 @@ class ProfileTest extends TestCase
             'name' => 'Updated Customer',
             'email' => 'updated@example.com',
         ])->assertRedirect(route('profile.edit'))
-          ->assertSessionHas('success');
+            ->assertSessionHas('success');
 
         $this->assertDatabaseHas('users', [
             'id' => $user->id,

@@ -78,7 +78,6 @@ class ProviderDashboardTest extends TestCase
         $this->assertSame('Booking status updated', $notification->data['title']);
     }
 
-
     public function test_provider_can_mark_approved_booking_completed_and_customer_is_notified(): void
     {
         $providerUser = User::factory()->create();
@@ -129,7 +128,6 @@ class ProviderDashboardTest extends TestCase
             ->assertSee('Booking #'.$approved->id)
             ->assertDontSee('Booking #'.$pending->id);
     }
-
 
     public function test_provider_can_filter_cancelled_bookings_and_see_cancelled_count(): void
     {

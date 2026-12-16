@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\ProviderApplication;
-use App\Models\Service;
 use Illuminate\View\View;
 
 class ProviderController extends Controller

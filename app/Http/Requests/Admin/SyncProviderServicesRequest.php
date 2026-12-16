@@ -22,7 +22,7 @@ class SyncProviderServicesRequest extends FormRequest
             'service_ids.*' => [
                 'integer',
                 Rule::exists('services', 'id')->where(fn ($query) => $query
-                    ->where('is_active', true)
+                    ->where('is_active', true)->whereNull('provider_id')
                     ->where('category', $provider instanceof ProviderApplication ? $provider->service_category : null)),
             ],
         ];

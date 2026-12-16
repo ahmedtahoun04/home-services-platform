@@ -10,6 +10,7 @@
         <p class="text-sm text-slate-500 mt-2">Conversations connected to your bookings. New messages appear at the top.</p>
     </div>
 
+    <x-inbox-tabs />
     <div class="space-y-3">
         @forelse($bookings as $booking)
             @php($isCustomer = (int) $booking->user_id === (int) auth()->id())

@@ -13,13 +13,14 @@ use Illuminate\Notifications\Notifiable;
 // NOTE: 'role' is intentionally NOT fillable, so a user can never
 // choose the admin role by sending it in a request.
 #[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'remember_token', 'profile'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
     public const ROLE_CUSTOMER = 'customer';
+
     public const ROLE_ADMIN = 'admin';
 
     public function isAdmin(): bool
@@ -40,6 +41,7 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
+            'profile' => 'array',
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];

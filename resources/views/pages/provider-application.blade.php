@@ -9,7 +9,6 @@
         <h1 class="text-2xl sm:text-3xl font-extrabold mt-2">Become a service provider</h1>
         <p class="text-sm text-slate-500 mt-2 mb-6">Tell us about your experience and the services you offer in Istanbul. Your application will be reviewed by our team.</p>
 
-        @if(session('success'))<div class="mb-4 rounded-xl bg-emerald-50 text-emerald-800 p-3 text-sm">{{ session('success') }}</div>@endif
         @if(session('error'))<div class="mb-4 rounded-xl bg-red-50 text-red-800 p-3 text-sm">{{ session('error') }}</div>@endif
         @if($application)
             <div class="mb-5 rounded-xl bg-slate-50 dark:bg-slate-800 p-4 text-sm">
@@ -30,7 +29,7 @@
                 <label class="block text-sm font-semibold">Service category
                     <select name="service_category" required class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5">
                         <option value="">Choose category</option>
-                        @foreach(['Plumbing','Electrical','Cleaning','HVAC & Boiler','Landscape Design','Painting & Handyman'] as $category)
+                        @foreach($categories as $category)
                             <option value="{{ $category }}" @selected(old('service_category', $application->service_category ?? '') === $category)>{{ $category }}</option>
                         @endforeach
                     </select>

@@ -2,12 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Inbox;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class NotificationController extends Controller
 {
+    public function counts(Request $request): JsonResponse
+    {
+        return response()->json(Inbox::counts($request->user()))->header('Cache-Control', 'private, no-store');
+    }
+
     public function index(Request $request): View
     {
         $notifications = $request->user()->notifications()->latest()->paginate(20);

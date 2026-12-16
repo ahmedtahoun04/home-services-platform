@@ -1,38 +1,44 @@
-@php
-$districts=['Adalar','Arnavutköy','Ataşehir','Avcılar','Bağcılar','Bahçelievler','Bakırköy','Başakşehir','Bayrampaşa','Beşiktaş','Beykoz','Beylikdüzü','Beyoğlu','Büyükçekmece','Çatalca','Çekmeköy','Esenler','Esenyurt','Eyüpsultan','Fatih','Gaziosmanpaşa','Güngören','Kadıköy','Kağıthane','Kartal','Küçükçekmece','Maltepe','Pendik','Sancaktepe','Sarıyer','Silivri','Şile','Şişli','Sultanbeyli','Sultangazi','Tuzla','Ümraniye','Üsküdar','Zeytinburnu'];
-$timeSlots=['09:00 AM','10:30 AM','12:00 PM','01:30 PM','03:00 PM','04:30 PM'];
-@endphp
-<div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-soft p-5 sm:p-6">
-<h2 class="text-lg font-extrabold text-slate-900 dark:text-white mb-1">Book Service Appointment</h2><p class="text-xs text-slate-500 mb-5">{{ $service->name }}</p>
-@guest<div class="rounded-xl bg-amber-50 p-3 text-xs text-amber-800 mb-4">Please <a href="{{ route('login') }}" class="font-bold underline">log in</a> to confirm your booking.</div>@endguest
-@if($errors->any())<div class="rounded-xl bg-rose-50 p-3 text-xs text-rose-700 mb-4">@foreach($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div>@endif
-<form action="{{ route('bookings.store') }}" method="POST" id="homely-booking-form" class="space-y-5">
-@csrf<input type="hidden" name="service_id" value="{{ $service->id }}"><input type="hidden" name="booking_date" id="booking_date" value="{{ old('booking_date',now()->toDateString()) }}">
-<div><div class="flex justify-between items-center mb-3"><h3 class="text-sm font-extrabold text-slate-900 dark:text-white">1. Pick Date &amp; Time</h3><span class="text-[11px] text-slate-500">Istanbul (GMT+3)</span></div>
-<div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-[#FFFCF9] dark:bg-slate-800/60 p-4">
-<div class="flex justify-between items-center mb-4"><button type="button" id="calendar-prev" class="p-2 rounded-lg hover:bg-slate-100">‹</button><strong id="calendar-month-label" class="text-sm"></strong><button type="button" id="calendar-next" class="p-2 rounded-lg hover:bg-slate-100">›</button></div>
-<div class="grid grid-cols-7 gap-1 mb-2 text-center text-[10px] font-bold text-slate-400"><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span></div><div id="calendar-days-grid" class="grid grid-cols-7 gap-1 text-center"></div>
-<div class="flex gap-4 mt-4 pt-3 border-t text-[10px] text-slate-500"><span>● Available</span><span>■ Closed</span><span>□ Today</span></div></div>
-<h4 id="selected-date-heading" class="text-sm font-bold mt-4 mb-3"></h4><div id="time-slots-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div><input type="hidden" name="booking_time" id="booking_time" value="{{ old('booking_time','09:00 AM') }}"></div>
-<div class="border-t pt-5"><h3 class="text-sm font-extrabold mb-4">2. Your Details</h3>
-<div class="rounded-2xl bg-slate-50 dark:bg-slate-800 p-4 mb-4 text-xs"><div class="flex justify-between"><span>Service</span><strong>{{ $service->name }}</strong></div><div class="flex justify-between mt-2"><span>When</span><strong id="booking-summary-when"></strong></div><div class="flex justify-between mt-2 pt-2 border-t"><span>Total Fixed Price</span><strong class="text-homely-teal">\${{ number_format((float)$service->price,2) }}</strong></div></div>
-<label for="district" class="block text-xs font-bold mb-1.5">District *</label><select id="district" name="district" required class="w-full px-3 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm mb-3"><option value="">Select your district</option>@foreach($districts as $district)<option value="{{ $district }}" @selected(old('district') === $district)>{{ $district }}</option>@endforeach</select>
-<label for="address" class="block text-xs font-bold mb-1.5">Full Service Address *</label><textarea id="address" name="address" rows="2" maxlength="255" required placeholder="Street, building, apartment, floor..." class="w-full px-3 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm">{{ old('address') }}</textarea>
-<label for="notes" class="block text-xs font-bold mt-3 mb-1.5">Special Instructions (Optional)</label><textarea id="notes" name="notes" rows="2" maxlength="1000" class="w-full px-3 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm">{{ old('notes') }}</textarea></div>
-<div class="pt-4 border-t flex items-center justify-between gap-3"><div><span class="text-[11px] text-slate-400 block">Total Price</span><strong class="text-xl">\${{ number_format((float)$service->price,2) }}</strong></div>@auth<button type="submit" class="px-5 py-3 rounded-xl bg-homely-coral hover:bg-homely-coralHover text-white text-sm font-extrabold">Confirm Booking →</button>@else<a href="{{ route('login') }}" class="px-5 py-3 rounded-xl bg-homely-coral text-white text-sm font-bold">Log in to Book</a>@endauth</div>
-</form></div>
-<script>
-(function(){
-const root=document.getElementById('homely-booking-form');if(!root)return;
-const slots=@json($timeSlots),months=['January','February','March','April','May','June','July','August','September','October','November','December'];
-const pad=n=>String(n).padStart(2,'0'),key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-const today=new Date();today.setHours(0,0,0,0);
-let selected=document.getElementById('booking_date').value,chosen=document.getElementById('booking_time').value,initial=new Date(selected+'T12:00:00'),year=initial.getFullYear(),month=initial.getMonth();
-function summary(){document.getElementById('booking_date').value=selected;document.getElementById('booking_time').value=chosen;let d=new Date(selected+'T12:00:00');document.getElementById('selected-date-heading').textContent=d.toLocaleDateString('en-US',{weekday:'long',day:'numeric',month:'long'});document.getElementById('booking-summary-when').textContent=d.toLocaleDateString('en-US',{weekday:'short',day:'numeric',month:'short'})+' • '+chosen;}
-function calendar(){document.getElementById('calendar-month-label').textContent=months[month]+' '+year;let grid=document.getElementById('calendar-days-grid');grid.innerHTML='';let offset=(new Date(year,month,1).getDay()+6)%7,days=new Date(year,month+1,0).getDate();for(let i=0;i<offset;i++)grid.appendChild(document.createElement('div'));for(let day=1;day<=days;day++){let d=new Date(year,month,day);d.setHours(0,0,0,0);let k=key(d),closed=d<today||(d.getDay()===0&&k!==key(today)),b=document.createElement('button');b.type='button';b.textContent=day;b.className='h-10 rounded-xl text-sm font-semibold '+(k===selected?'coral-selected-day bg-homely-coral text-white':closed?'text-slate-300 cursor-not-allowed':'hover:bg-orange-50 dark:hover:bg-slate-700');b.disabled=closed;if(!closed)b.addEventListener('click',()=>{selected=k;calendar();summary();});grid.appendChild(b);}}
-function times(){let grid=document.getElementById('time-slots-grid');grid.innerHTML='';slots.forEach(s=>{let b=document.createElement('button');b.type='button';b.textContent=s;b.className='py-2.5 rounded-xl text-xs font-bold border '+(s===chosen?'bg-homely-coral text-white border-homely-coral':'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700');b.addEventListener('click',()=>{chosen=s;times();summary();});grid.appendChild(b);});}
-document.getElementById('calendar-prev').addEventListener('click',()=>{month--;if(month<0){month=11;year--;}calendar();});document.getElementById('calendar-next').addEventListener('click',()=>{month++;if(month>11){month=0;year++;}calendar();});
-root.addEventListener('submit',e=>{let district=document.getElementById('district').value,address=document.getElementById('address');if(!district){e.preventDefault();document.getElementById('district').focus();return;}if(!address.value.includes(', '+district+', Istanbul'))address.value=address.value.trim()+', '+district+', Istanbul';});
-calendar();times();summary();
-})();
-</script>
+<form action="{{ route('bookings.store') }}" method="POST" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+    @csrf
+    <input type="hidden" name="service_id" value="{{ $service->id }}">
+    <div>
+        <h2 class="text-lg font-bold text-slate-900">Book Service Appointment</h2>
+        <p class="text-sm text-slate-500 mt-1">{{ $service->name }}</p>
+    </div>
+    @guest
+        <div class="rounded-lg bg-amber-50 border border-amber-200 p-3 text-sm text-amber-800">Please <a href="{{ route('login') }}" class="font-semibold underline">log in</a> to confirm your booking.</div>
+    @endguest
+    @if ($errors->any())
+        <div class="rounded-lg bg-rose-50 border border-rose-200 p-3 text-sm text-rose-700">
+            <p class="font-semibold mb-1">Please check the booking details:</p>
+            <ul class="list-disc list-inside">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
+        </div>
+    @endif
+    <div>
+        <label for="booking_date" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">Select Date</label>
+        <input id="booking_date" type="date" name="booking_date" min="{{ now()->toDateString() }}" value="{{ old('booking_date') }}" required class="w-full p-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-tealPrimary text-slate-800">
+    </div>
+    <div>
+        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">Select Preferred Time</label>
+        <div class="grid grid-cols-3 gap-2">
+            @foreach (['09:00 AM', '01:00 PM', '04:00 PM'] as $time)
+                <label class="cursor-pointer">
+                    <input type="radio" name="booking_time" value="{{ $time }}" class="peer sr-only" {{ old('booking_time', '09:00 AM') === $time ? 'checked' : '' }} required>
+                    <span class="block p-2 text-center text-xs font-medium border border-slate-200 rounded-lg peer-checked:bg-tealPrimary peer-checked:text-white peer-checked:border-tealPrimary transition">{{ $time }}</span>
+                </label>
+            @endforeach
+        </div>
+    </div>
+    <div>
+        <label for="address" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">Service Address</label>
+        <textarea id="address" name="address" rows="2" placeholder="Enter your full home address..." required class="w-full p-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-tealPrimary text-slate-800">{{ old('address') }}</textarea>
+    </div>
+    <div>
+        <label for="notes" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">Special Instructions (Optional)</label>
+        <input id="notes" type="text" name="notes" value="{{ old('notes') }}" maxlength="1000" placeholder="Any details the professional should know..." class="w-full p-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-tealPrimary text-slate-800">
+    </div>
+    <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-4">
+        <div><span class="text-xs text-slate-400 block">Total Price</span><span class="text-xl font-extrabold text-slate-900">${{ number_format((float) $service->price, 2) }}</span></div>
+        <button type="submit" class="bg-tealPrimary hover:bg-tealHover text-white px-5 py-3 rounded-xl text-sm font-bold transition">Confirm Booking</button>
+    </div>
+</form>

@@ -1,63 +1,94 @@
 @extends('layouts.app')
-
-@section('title', $service->name . ' - Homely')
-
+@section('title', 'Service details')
 @section('content')
-@php
-    $servicePhotos = [
-        'Home Plumbing Repair' => 'photo-1585704032915-c3400ca199e7',
-        'Electrical Repairs' => 'photo-1621905251189-08b45d6a269e',
-        'Home Cleaning' => 'photo-1581578731548-c64695cc6952',
-        'AC & Heating Service' => 'photo-1581094288338-2314dddb7ece',
-        'Drain & Pipe Cleaning' => 'photo-1607472586893-edb57bdc0e39',
-        'Deep Home Cleaning' => 'photo-1527515637462-cff94eecc1ac',
-    ];
-    $servicePhoto = $servicePhotos[$service->name] ?? match ($service->category) {
-        'Plumbing' => 'photo-1585704032915-c3400ca199e7',
-        'Electrical' => 'photo-1621905251189-08b45d6a269e',
-        'Cleaning' => 'photo-1581578731548-c64695cc6952',
-        'HVAC' => 'photo-1581094288338-2314dddb7ece',
-        default => 'photo-1581578731548-c64695cc6952',
-    };
-@endphp
-<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fade-in">
-    <a href="{{ route('home') }}#providers" class="inline-flex items-center gap-1.5 text-sm font-bold text-homely-teal hover:underline mb-5"><i data-lucide="arrow-left" class="w-4 h-4"></i> Back to Services Directory</a>
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div class="lg:col-span-7 space-y-6">
-            <article class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-soft overflow-hidden">
-                <div class="h-56 sm:h-64 relative bg-gradient-to-br from-teal-800 to-slate-900">
-                    <img src="{{ $service->image_path ? asset('storage/'.$service->image_path) : 'https://images.unsplash.com/'.$servicePhoto.'?auto=format&fit=crop&w=1400&q=85' }}" alt="{{ $service->name }}" loading="eager" class="w-full h-full object-cover">
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/10 to-transparent"></div>
-                    <div class="absolute bottom-5 left-5 right-5 text-white">
-                        <div class="flex items-center gap-2 mb-2"><span class="px-2.5 py-1 rounded-full bg-white/15 backdrop-blur text-xs font-bold">{{ $service->category }}</span><span class="flex items-center gap-1 text-xs font-bold"><i data-lucide="badge-check" class="w-4 h-4 text-teal-300"></i> Verified professional</span></div>
-                        <h1 class="text-2xl sm:text-3xl font-extrabold">{{ $service->name }}</h1>
-                    </div>
-                </div>
-                <div class="p-5 sm:p-6">
-                    <div class="flex flex-wrap items-center gap-4 text-sm mb-5">
-                        <span class="flex items-center gap-1.5 font-bold text-slate-800 dark:text-slate-100"><i data-lucide="star" class="w-4 h-4 fill-amber-400 text-amber-400"></i>{{ number_format((float)$service->rating,1) }} <span class="text-slate-400 font-medium">Rating</span></span>
-                        <span class="flex items-center gap-1.5 text-slate-500 dark:text-slate-400"><i data-lucide="map-pin" class="w-4 h-4 text-homely-teal"></i> Istanbul, Türkiye</span>
-                        <span class="flex items-center gap-1.5 text-slate-500 dark:text-slate-400"><i data-lucide="languages" class="w-4 h-4 text-homely-teal"></i> EN · TR · AR</span>
-                    </div>
-                    <h2 class="text-lg font-extrabold text-slate-900 dark:text-white mb-2">About this service</h2>
-                    <p class="text-sm leading-7 text-slate-600 dark:text-slate-400">{{ $service->description ?: 'Professional home service delivered by a trusted local specialist.' }}</p>
-                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-6">
-                        <div class="rounded-2xl bg-slate-50 dark:bg-slate-800 p-3"><i data-lucide="shield-check" class="w-5 h-5 text-homely-teal mb-2"></i><div class="text-xs font-bold text-slate-800 dark:text-white">Verified</div><div class="text-[11px] text-slate-500">Trusted service</div></div>
-                        <div class="rounded-2xl bg-slate-50 dark:bg-slate-800 p-3"><i data-lucide="wallet" class="w-5 h-5 text-homely-teal mb-2"></i><div class="text-xs font-bold text-slate-800 dark:text-white">Fixed price</div><div class="text-[11px] text-slate-500">Upfront pricing</div></div>
-                        <div class="rounded-2xl bg-slate-50 dark:bg-slate-800 p-3"><i data-lucide="clock-3" class="w-5 h-5 text-homely-teal mb-2"></i><div class="text-xs font-bold text-slate-800 dark:text-white">Flexible slots</div><div class="text-[11px] text-slate-500">Choose your time</div></div>
-                    </div>
-                </div>
-            </article>
-            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-card p-5 sm:p-6">
-                <h2 class="text-lg font-extrabold text-slate-900 dark:text-white mb-4">Service information</h2>
-                <div class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
-                    <div class="py-3 flex justify-between gap-4"><span class="text-slate-500">Category</span><strong class="text-slate-800 dark:text-slate-200">{{ $service->category }}</strong></div>
-                    <div class="py-3 flex justify-between gap-4"><span class="text-slate-500">Service area</span><strong class="text-slate-800 dark:text-slate-200">All Istanbul</strong></div>
-                    <div class="py-3 flex justify-between gap-4"><span class="text-slate-500">Starting price</span><strong class="text-homely-teal text-lg">${{ number_format((float)$service->price,2) }}</strong></div>
-                </div>
+<section id="view-provider-detail" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fade-in">
+  <button data-url="{{ route('services') }}"  class="inline-flex items-center gap-1.5 text-sm font-bold text-homely-teal hover:underline mb-5">
+    <i data-lucide="arrow-left" class="w-4 h-4"></i> Back to Services Directory
+  </button>
+
+  <div id="provider-detail-content">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+  <!-- Left: Profile Info + Reviews -->
+  <div class="lg:col-span-8 space-y-6">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-soft overflow-hidden">
+      <div class="h-56 bg-slate-200 dark:bg-slate-800 relative">
+        <img src="{{ $service->cover() }}" alt="" onerror="this.hidden=true" class="w-full h-full object-cover" />
+        <div class="absolute inset-0 bg-linear-to-t from-slate-900/70 to-transparent"></div>
+        <div class="absolute bottom-4 left-5 flex items-center gap-3.5 text-white">
+          @if($service->avatar)
+            <img src="{{ $service->imageUrl($service->avatar) }}" alt="" onerror="this.hidden=true" class="w-16 h-16 rounded-2xl object-cover border-2 border-white shadow-md" />
+          @endif
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-xl sm:text-2xl font-extrabold">{{ $service->providerName() }}</h1>
+              <i data-lucide="badge-check" class="w-5 h-5 text-teal-400"></i>
             </div>
+            <p class="text-xs sm:text-sm text-slate-200">{{ $service->name }} • {{ $service->category }}</p>
+          </div>
         </div>
-        <aside class="lg:col-span-5 lg:sticky lg:top-24"><x-booking-form :service="$service" /></aside>
+      </div>
+
+      <div class="p-6 space-y-5">
+        <!-- Key Stats Row -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 text-center">
+            <div class="text-base font-extrabold text-amber-500">{{ $service->rating }} ★</div>
+            <div class="text-[11px] text-slate-500">{{ $reviews->total() }} Reviews</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 text-center">
+            <div class="text-base font-extrabold text-homely-teal">{{ $service->response_minutes ? '~'.$service->response_minutes.' min' : '—' }}</div>
+            <div class="text-[11px] text-slate-500">Avg. Response</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 text-center">
+            <div class="text-base font-extrabold">{{ $service->experience ?? '—' }} Years</div>
+            <div class="text-[11px] text-slate-500">Experience</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 text-center">
+            <div class="text-base font-extrabold">{{ implode(', ', $service->languages ?? []) ?: '—' }}</div>
+            <div class="text-[11px] text-slate-500">Languages</div>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-sm font-bold mb-1.5">About This Service</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{{ $service->description }}</p>
+        </div>
+
+        <div>
+          <h3 class="text-sm font-bold mb-1.5">Istanbul Areas Covered</h3>
+          <div class="flex flex-wrap gap-1.5">
+            @foreach($service->areas ?: ['All Istanbul'] as $area)
+                      <span class="px-2.5 py-1 rounded-full active text-xs font-bold">{{ $area }}</span>
+                    @endforeach
+          </div>
+        </div>
+      </div>
     </div>
-</section>
+
+    <!-- 4. Public Reviews & Comments Section (with Like & Threaded Reply) -->
+    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-card p-6 space-y-5">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-extrabold">Public Reviews &amp; Comments ({{ $reviews->total() }})</h2>
+      </div>
+            @include('components.reviews')
+          </div>
+        </div>
+<!-- Right Sticky Booking Action Card -->
+<div class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-soft p-6 max-lg:order-first lg:sticky top-24 space-y-4">
+  <div class="flex items-baseline justify-between">
+    <span class="text-xs font-bold uppercase text-slate-400">Upfront Fixed Price</span>
+    <span class="text-3xl font-extrabold text-homely-teal">${{ $service->price }}</span>
+  </div>
+            <form action="{{ route('appointment',$service) }}">
+                @if(request()->integer('provider_id'))
+                    <input type="hidden" name="provider_id" value="{{ request()->integer('provider_id') }}">
+                @endif
+                <input type="hidden" name="service_id" value="{{ $service->id }}">
+                <button class="primary w-full py-3.5 text-sm"><i data-lucide="calendar-plus" class="size-4"></i> Book Appointment</button>
+            </form>
+            <a class="btn w-full py-3" href="{{ route('messages',$service) }}"><i data-lucide="message-square" class="size-4"></i> Message {{ $service->provider_id ? 'Provider' : 'Homely' }}</a>
+          </div>
+        </div>
+      </div>
+    </section>
 @endsection

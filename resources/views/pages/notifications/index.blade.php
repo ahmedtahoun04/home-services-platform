@@ -16,7 +16,6 @@
             </form>
         @endif
     </div>
-    @if(session('success'))<div class="mb-4 rounded-xl bg-emerald-50 text-emerald-800 px-4 py-3 text-sm">{{ session('success') }}</div>@endif
     <div class="space-y-3">
         @forelse($notifications as $notification)
             <form method="POST" action="{{ route('notifications.read', $notification->id) }}">

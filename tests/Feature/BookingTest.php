@@ -3,11 +3,12 @@
 namespace Tests\Feature;
 
 use App\Models\Booking;
-use App\Models\Service;
 use App\Models\ProviderApplication;
-use App\Notifications\HomelyNotification;
+use App\Models\Service;
 use App\Models\User;
+use App\Notifications\HomelyNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 class BookingTest extends TestCase
@@ -26,7 +27,7 @@ class BookingTest extends TestCase
     {
         return array_merge([
             'service_id' => $service->id,
-            'booking_date' => now()->addDays(2)->toDateString(),
+            'booking_date' => now()->addDays(2)->nextWeekday()->toDateString(),
             'booking_time' => '10:30 AM',
             'district' => 'Zeytinburnu',
             'address' => 'Some Street 1, Istanbul',
@@ -182,7 +183,7 @@ class BookingTest extends TestCase
         $service = Service::factory()->create();
 
         // Freeze time at 10:00 AM so 09:00 AM is a valid slot that has already passed.
-        \Illuminate\Support\Carbon::setTestNow(now('Europe/Istanbul')->setTime(10, 0));
+        Carbon::setTestNow(now('Europe/Istanbul')->setTime(10, 0));
 
         try {
             $this->actingAs($this->makeUser())
@@ -193,7 +194,7 @@ class BookingTest extends TestCase
                 ->assertUnprocessable()
                 ->assertJsonValidationErrors(['booking_date']);
         } finally {
-            \Illuminate\Support\Carbon::setTestNow();
+            Carbon::setTestNow();
         }
     }
 
@@ -217,7 +218,6 @@ class BookingTest extends TestCase
     {
         $this->getJson('/bookings')->assertUnauthorized();
     }
-
 
     public function test_customer_booking_tabs_filter_all_records_and_keep_pagination_query(): void
     {
@@ -265,7 +265,7 @@ class BookingTest extends TestCase
 
     public function test_customer_can_cancel_their_own_booking_more_than_24_hours_ahead(): void
     {
-        \Illuminate\Support\Carbon::setTestNow(\Illuminate\Support\Carbon::parse('2026-12-15 08:00:00', 'Europe/Istanbul'));
+        Carbon::setTestNow(Carbon::parse('2026-12-15 08:00:00', 'Europe/Istanbul'));
 
         try {
             $customer = $this->makeUser();
@@ -279,18 +279,18 @@ class BookingTest extends TestCase
             $this->actingAs($customer)
                 ->from(route('bookings.view'))
                 ->patch(route('bookings.cancel', $booking))
-                ->assertRedirect(route('bookings.view'))
+                ->assertRedirect(route('bookings.view', ['tab' => 'cancelled']))
                 ->assertSessionHas('success');
 
             $this->assertDatabaseHas('bookings', ['id' => $booking->id, 'status' => Booking::STATUS_CANCELLED]);
         } finally {
-            \Illuminate\Support\Carbon::setTestNow();
+            Carbon::setTestNow();
         }
     }
 
     public function test_customer_cancellation_notifies_only_approved_providers_assigned_to_service(): void
     {
-        \Illuminate\Support\Carbon::setTestNow(\Illuminate\Support\Carbon::parse('2026-12-15 08:00:00', 'Europe/Istanbul'));
+        Carbon::setTestNow(Carbon::parse('2026-12-15 08:00:00', 'Europe/Istanbul'));
 
         try {
             $customer = $this->makeUser();
@@ -331,7 +331,7 @@ class BookingTest extends TestCase
 
             $this->actingAs($customer)
                 ->patch(route('bookings.cancel', $booking))
-                ->assertRedirect(route('bookings.view'))
+                ->assertRedirect(route('bookings.view', ['tab' => 'cancelled']))
                 ->assertSessionHas('success');
 
             $this->assertDatabaseHas('notifications', [
@@ -354,7 +354,7 @@ class BookingTest extends TestCase
             $this->assertSame('Booking cancelled', $notification->data['title']);
             $this->assertSame(route('provider.dashboard'), $notification->data['url']);
         } finally {
-            \Illuminate\Support\Carbon::setTestNow();
+            Carbon::setTestNow();
         }
     }
 
@@ -373,7 +373,7 @@ class BookingTest extends TestCase
 
     public function test_customer_cannot_cancel_booking_less_than_24_hours_ahead(): void
     {
-        \Illuminate\Support\Carbon::setTestNow(\Illuminate\Support\Carbon::parse('2026-12-15 10:00:00', 'Europe/Istanbul'));
+        Carbon::setTestNow(Carbon::parse('2026-12-15 10:00:00', 'Europe/Istanbul'));
 
         try {
             $customer = $this->makeUser();
@@ -387,12 +387,12 @@ class BookingTest extends TestCase
             $this->actingAs($customer)
                 ->from(route('bookings.view'))
                 ->patch(route('bookings.cancel', $booking))
-                ->assertRedirect(route('bookings.view'))
-                ->assertSessionHas('error');
+                ->assertRedirect()
+                ->assertSessionHasErrors('booking');
 
             $this->assertDatabaseHas('bookings', ['id' => $booking->id, 'status' => Booking::STATUS_PENDING]);
         } finally {
-            \Illuminate\Support\Carbon::setTestNow();
+            Carbon::setTestNow();
         }
     }
 
@@ -601,5 +601,4 @@ class BookingTest extends TestCase
     {
         $this->get(route('bookings.view'))->assertRedirect(route('login'));
     }
-
 }
