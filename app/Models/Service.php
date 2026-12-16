@@ -16,16 +16,47 @@ class Service extends Model
         'description',
         'price',
         'rating',
-        'is_active',
+        'is_active', 'provider', 'photo', 'experience', 'response_minutes', 'languages', 'areas',
     ];
 
     protected function casts(): array
     {
         return [
+            'areas' => 'array', 'languages' => 'array',
             'price' => 'decimal:2',
             'rating' => 'decimal:1',
             'is_active' => 'boolean',
         ];
+    }
+
+    public function covers(?string $district): bool
+    {
+        return ! $district || ! $this->areas || in_array('All Istanbul', $this->areas, true) || in_array($district, $this->areas, true);
+    }
+
+    public function providerName(): string
+    {
+        return $this->provider ?: 'Homely team';
+    }
+
+    /** The sample photos from the prototype are bundled for offline demos. */
+    public static function imageUrl(string $url): string
+    {
+        if (preg_match('~^https://images\.unsplash\.com/(photo-[a-z0-9-]+)\?~', $url, $match)) {
+            $path = 'images/'.$match[1].'.jpg';
+            if (is_file(public_path($path))) {
+                return asset($path);
+            }
+        }
+
+        return $url;
+    }
+
+    public function cover(): string
+    {
+        $categories = config('homely.categories');
+
+        return self::imageUrl($this->photo ?: ($categories[$this->category]['photo'] ?? $categories['Plumbing']['photo']));
     }
 
     /** Only services visible to customers. */

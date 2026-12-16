@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
@@ -21,6 +22,9 @@ class AuthController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+            'phone' => ['nullable', 'string', 'max:32'],
+            'district' => ['nullable', Rule::in(config('homely.districts'))],
+            'avatar' => ['nullable', 'url:https', 'max:1500'],
             'password' => ['required', 'confirmed', Password::min(8)],
         ]);
 
@@ -30,13 +34,14 @@ class AuthController extends Controller
             'password' => $data['password'], // hashed by the model cast
         ]);
         // Role is always set by the server, never from request input.
+        $user->profile = $request->only(['phone', 'district', 'avatar']);
         $user->role = User::ROLE_CUSTOMER;
         $user->save();
 
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('home');
+        return redirect()->intended(route('home'));
     }
 
     public function showLogin(): View

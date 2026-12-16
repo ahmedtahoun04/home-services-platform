@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class ServiceRequest extends FormRequest
 {
@@ -25,6 +26,14 @@ class ServiceRequest extends FormRequest
             // The rating column cannot be NULL (default 0): leave the field out
             // instead of sending null, otherwise the database would reject it.
             'rating' => ['sometimes', 'numeric', 'between:0,5'],
+            'provider' => ['nullable', 'string', 'max:150'],
+            'photo' => ['nullable', 'url:https', 'max:1500'],
+            'experience' => ['nullable', 'integer', 'between:0,100'],
+            'response_minutes' => ['nullable', 'integer', 'between:1,1440'],
+            'languages' => ['nullable', 'array', 'max:15'],
+            'languages.*' => ['string', 'max:30'],
+            'areas' => ['nullable', 'array', 'max:39'],
+            'areas.*' => ['string', Rule::in([...config('homely.districts'), 'All Istanbul'])],
             'is_active' => ['sometimes', 'boolean'],
         ];
     }
